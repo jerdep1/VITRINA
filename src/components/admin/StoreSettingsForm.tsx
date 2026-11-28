@@ -1,0 +1,587 @@
+﻿"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  CheckCircle2,
+  LayoutGrid,
+  List,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { BRAND_CONFIG } from "@/config/brand";
+import { compressImageToWebP } from "@/lib/utils/image";
+import {
+  normalizeWhatsAppNumber,
+  slugify,
+  STORE_CATEGORIES,
+} from "@/lib/utils/store";
+import type {
+  CurrencyDisplay,
+  ExchangeRate,
+  LayoutMode,
+  Store,
+} from "@/types/database";
+
+interface StoreSettingsFormProps {
+  initialStore: Store;
+  initialAutoRate: ExchangeRate | null;
+}
+
+const COLOR_PRESETS = [
+  "#065F46",
+  "#1D4ED8",
+  "#B91C1C",
+  "#7C3AED",
+  "#C2410C",
+  "#111827",
+];
+
+export function StoreSettingsForm({
+  initialStore,
+  initialAutoRate,
+}: StoreSettingsFormProps) {
+  const router = useRouter();
+  const [name, setName] = useState(initialStore.name);
+  const [slug, setSlug] = useState(initialStore.slug);
+  const [category, setCategory] = useState(initialStore.category);
+  const [whatsapp, setWhatsapp] = useState(initialStore.whatsapp_number);
+  const [primaryColor, setPrimaryColor] = useState(initialStore.primary_color);
+  const [logoUrl, setLogoUrl] = useState<string | null>(initialStore.logo_url);
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(initialStore.layout_mode);
+  const [currencyDisplay, setCurrencyDisplay] = useState<CurrencyDisplay>(
+    initialStore.currency_display
+  );
+  const [hideBranding, setHideBranding] = useState(initialStore.hide_branding);
+
+  const [autoRate, setAutoRate] = useState<ExchangeRate | null>(initialAutoRate);
+  const [overrideActive, setOverrideActive] = useState(
+    initialStore.bcv_override_active
+  );
+  const [overrideRate, setOverrideRate] = useState(
+    initialStore.bcv_override_rate ? String(initialStore.bcv_override_rate) : ""
+  );
+
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [syncingRate, setSyncingRate] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: "ok" | "error";
+    text: string;
+  } | null>(null);
+
+  async function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingLogo(true);
+    setFeedback(null);
+
+    try {
+      const compressed = await compressImageToWebP(file, 400, 0.85);
+      const supabase = createClient();
+      const filePath = `${initialStore.id}/logo-${Date.now()}.webp`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("store-assets")
+        .upload(filePath, compressed, {
+          contentType: "image/webp",
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("store-assets").getPublicUrl(filePath);
+
+      setLogoUrl(publicUrl);
+      setFeedback({
+        type: "ok",
+        text: "Logo optimizado y subido. Recuerda guardar los cambios.",
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error desconocido";
+      setFeedback({
+        type: "error",
+        text: `No se pudo subir el logo: ${msg}`,
+      });
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
+
+  async function handleSyncBcvNow() {
+    setSyncingRate(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/admin/sync-bcv", { method: "POST" });
+      const data = (await res.json()) as {
+        exchangeRate?: ExchangeRate;
+        error?: string;
+      };
+
+      if (!res.ok || !data.exchangeRate) {
+        throw new Error(data.error || "Error al sincronizar");
+      }
+
+      setAutoRate(data.exchangeRate);
+      setFeedback({
+        type: "ok",
+        text: `Tasa BCV actualizada a Bs. ${Number(data.exchangeRate.rate).toFixed(2)}.`,
+      });
+      router.refresh();
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "No se pudo consultar la tasa BCV en este momento.",
+      });
+    } finally {
+      setSyncingRate(false);
+    }
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setFeedback(null);
+
+    const cleanSlug = slugify(slug);
+    if (!cleanSlug || cleanSlug.length < 3) {
+      setFeedback({
+        type: "error",
+        text: "El enlace de tu tienda debe tener al menos 3 caracteres válidos.",
+      });
+      setSaving(false);
+      return;
+    }
+
+    const cleanPhone = normalizeWhatsAppNumber(whatsapp);
+    if (cleanPhone.length < 10) {
+      setFeedback({
+        type: "error",
+        text: "Ingresa un número de WhatsApp válido.",
+      });
+      setSaving(false);
+      return;
+    }
+
+    const parsedOverride = overrideRate ? Number(overrideRate) : null;
+    if (overrideActive && (!parsedOverride || parsedOverride <= 0)) {
+      setFeedback({
+        type: "error",
+        text: "Ingresa una tasa manual válida mayor a 0.",
+      });
+      setSaving(false);
+      return;
+    }
+
+    try {
+      const supabase = createClient();
+
+      if (cleanSlug !== initialStore.slug) {
+        const { data: slugTaken } = await supabase
+          .from("stores")
+          .select("id")
+          .eq("slug", cleanSlug)
+          .neq("id", initialStore.id)
+          .maybeSingle();
+
+        if (slugTaken) {
+          setFeedback({
+            type: "error",
+            text: "Ese enlace ya está en uso por otra tienda. Prueba con otro.",
+          });
+          setSaving(false);
+          return;
+        }
+      }
+
+      const { error } = await supabase
+        .from("stores")
+        .update({
+          name: name.trim(),
+          slug: cleanSlug,
+          category,
+          whatsapp_number: cleanPhone,
+          primary_color: primaryColor,
+          logo_url: logoUrl,
+          layout_mode: layoutMode,
+          currency_display: currencyDisplay,
+          hide_branding: initialStore.plan === "pro" ? hideBranding : false,
+          bcv_override_active: overrideActive,
+          bcv_override_rate: parsedOverride,
+        })
+        .eq("id", initialStore.id);
+
+      if (error) {
+        throw error;
+      }
+
+      setFeedback({
+        type: "ok",
+        text: "Configuración guardada correctamente.",
+      });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "No se pudieron guardar los cambios. Intenta de nuevo.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSave} className="space-y-6">
+      {feedback && (
+        <div
+          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === "ok"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          {feedback.type === "ok" && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+          <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {/* Tasa BCV */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Tasa BCV del día</h2>
+            <p className="text-xs text-slate-500">
+              {autoRate
+                ? `Última tasa automática: Bs. ${Number(autoRate.rate).toFixed(2)} (${new Date(
+                    autoRate.fetched_at
+                  ).toLocaleString("es-VE")})`
+                : "Aún no se ha sincronizado la tasa automática."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSyncBcvNow}
+            disabled={syncingRate}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${syncingRate ? "animate-spin" : ""}`} />
+            <span>{syncingRate ? "Sincronizando..." : "Sincronizar tasa ahora"}</span>
+          </button>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span className="block text-sm font-semibold text-slate-900">
+                Override manual de emergencia
+              </span>
+              <span className="block text-xs text-slate-500">
+                Actívalo solo si necesitas fijar una tasa propia temporalmente.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={overrideActive}
+              onChange={(e) => setOverrideActive(e.target.checked)}
+              className="h-5 w-5 rounded accent-emerald-700"
+            />
+          </label>
+
+          {overrideActive && (
+            <div className="mt-3">
+              <label
+                htmlFor="overrideRate"
+                className="block text-xs font-medium text-slate-700"
+              >
+                Tasa manual (Bs por 1 USD)
+              </label>
+              <input
+                id="overrideRate"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={overrideRate}
+                onChange={(e) => setOverrideRate(e.target.value)}
+                placeholder="Ej. 52.40"
+                className="mt-1 w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Identidad y Branding */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <h2 className="text-base font-bold text-slate-900">Identidad y Branding</h2>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="name" className="block text-sm font-medium text-slate-700">
+              Nombre del comercio
+            </label>
+            <input
+              id="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="category" className="block text-sm font-medium text-slate-700">
+              Rubro
+            </label>
+            <select
+              id="category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+            >
+              {STORE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="slug" className="block text-sm font-medium text-slate-700">
+            Enlace de tu catálogo
+          </label>
+          <div className="mt-1 flex rounded-xl border border-slate-300 overflow-hidden focus-within:border-emerald-600">
+            <span className="bg-slate-100 px-3 py-2.5 text-xs sm:text-sm text-slate-500 border-r border-slate-300">
+              /tienda/
+            </span>
+            <input
+              id="slug"
+              type="text"
+              required
+              value={slug}
+              onChange={(e) => setSlug(slugify(e.target.value))}
+              placeholder="mi-comercio"
+              className="w-full px-3 py-2.5 text-sm focus:outline-none"
+            />
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Si cambias el enlace, el anterior dejará de funcionar.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="whatsapp" className="block text-sm font-medium text-slate-700">
+              WhatsApp receptor de pedidos
+            </label>
+            <input
+              id="whatsapp"
+              type="tel"
+              required
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Color principal de marca
+            </label>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {COLOR_PRESETS.map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  onClick={() => setPrimaryColor(hex)}
+                  aria-label={`Color ${hex}`}
+                  className={`h-8 w-8 rounded-full border-2 transition-transform ${
+                    primaryColor.toLowerCase() === hex.toLowerCase()
+                      ? "scale-110 border-slate-900"
+                      : "border-transparent"
+                  }`}
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+              <input
+                type="color"
+                value={primaryColor}
+                onChange={(e) => setPrimaryColor(e.target.value)}
+                className="h-8 w-10 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Logo */}
+        <div>
+          <label className="block text-sm font-medium text-slate-700">
+            Logo del comercio (opcional)
+          </label>
+          <div className="mt-2 flex flex-wrap items-center gap-4">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={`Logo de ${name}`}
+                className="h-16 w-16 rounded-xl border border-slate-200 object-cover"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
+                Sin logo
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <Upload className="h-3.5 w-3.5" />
+                <span>{uploadingLogo ? "Subiendo..." : "Subir logo"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  disabled={uploadingLogo}
+                  className="hidden"
+                />
+              </label>
+
+              {logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLogoUrl(null)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Quitar</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Preferencias del Catálogo */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <h2 className="text-base font-bold text-slate-900">Diseño del catálogo</h2>
+
+        <div>
+          <span className="block text-sm font-medium text-slate-700">
+            Vista predeterminada
+          </span>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setLayoutMode("grid")}
+              className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+                layoutMode === "grid"
+                  ? "border-emerald-700 bg-emerald-50/50"
+                  : "border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              <LayoutGrid className="mt-0.5 h-5 w-5 text-emerald-700 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Vista Cuadrícula</p>
+                <p className="text-xs text-slate-500">
+                  Ideal para ropa, tecnología o alimentos con foto destacada.
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLayoutMode("list")}
+              className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+                layoutMode === "list"
+                  ? "border-emerald-700 bg-emerald-50/50"
+                  : "border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              <List className="mt-0.5 h-5 w-5 text-emerald-700 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Vista Lista Compacta</p>
+                <p className="text-xs text-slate-500">
+                  Alta densidad de datos y SKU para ferreterías, repuestos o mayoristas.
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span className="block text-sm font-medium text-slate-700">
+            Moneda visible por defecto
+          </span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(
+              [
+                { value: "both", label: "USD y Bs (ambos)" },
+                { value: "usd", label: "Solo USD ($)" },
+                { value: "bs", label: "Solo Bolívares (Bs)" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setCurrencyDisplay(opt.value)}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                  currencyDisplay === opt.value
+                    ? "border-emerald-700 bg-emerald-600 text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label
+          className={`flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5 ${
+            initialStore.plan === "pro"
+              ? "cursor-pointer"
+              : "bg-slate-50 opacity-75 cursor-not-allowed"
+          }`}
+        >
+          <div>
+            <span className="block text-sm font-semibold text-slate-900">
+              Ocultar marca {BRAND_CONFIG.name} en el pie de página
+            </span>
+            <span className="block text-xs text-slate-500">
+              {initialStore.plan === "pro"
+                ? "Activado para tu Plan Pro."
+                : "Disponible únicamente en Plan Pro."}
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            disabled={initialStore.plan !== "pro"}
+            checked={initialStore.plan === "pro" ? hideBranding : false}
+            onChange={(e) => setHideBranding(e.target.checked)}
+            className="h-5 w-5 rounded accent-emerald-700 disabled:opacity-50"
+          />
+        </label>
+      </section>
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={saving}
+          className="w-full rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 sm:w-auto"
+        >
+          {saving ? "Guardando..." : "Guardar configuración"}
+        </button>
+      </div>
+    </form>
+  );
+}

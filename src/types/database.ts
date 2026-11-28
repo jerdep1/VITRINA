@@ -1,0 +1,46 @@
+export type LayoutMode = "grid" | "list";
+export type CurrencyDisplay = "usd" | "bs" | "both";
+export type StorePlan = "free" | "pro";
+export type ProductAttributes = Record<string, string | number | boolean>;
+
+export interface Store {
+  id: string;
+  owner_id: string;
+  slug: string;
+  name: string;
+  category: string;
+  logo_url: string | null;
+  primary_color: string;
+  whatsapp_number: string;
+  layout_mode: LayoutMode;
+  currency_display: CurrencyDisplay;
+  plan: StorePlan;
+  hide_branding: boolean;
+  bcv_override_rate: number | null;
+  bcv_override_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Product {
+  id: string;
+  store_id: string;
+  name: string;
+  description: string | null;
+  price_usd: number;
+  category: string;
+  sku: string | null;
+  image_url: string | null;
+  is_available: boolean;
+  attributes: ProductAttributes;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExchangeRate {
+  id: string;
+  source: string;
+  rate: number;
+  effective_date: string;
+  fetched_at: string;
+}
