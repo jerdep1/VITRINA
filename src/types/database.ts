@@ -1,6 +1,8 @@
 export type LayoutMode = "grid" | "list";
 export type CurrencyDisplay = "usd" | "bs" | "both";
 export type StorePlan = "free" | "pro";
+export type HeaderStyle = "clean" | "tinted" | "gradient";
+export type CardStyle = "rounded" | "minimal" | "pill";
 export type ProductAttributes = Record<string, string | number | boolean>;
 
 export interface Store {
@@ -14,6 +16,9 @@ export interface Store {
   whatsapp_number: string;
   layout_mode: LayoutMode;
   currency_display: CurrencyDisplay;
+  header_style: HeaderStyle;
+  card_style: CardStyle;
+  banner_text: string | null;
   plan: StorePlan;
   hide_branding: boolean;
   bcv_override_rate: number | null;

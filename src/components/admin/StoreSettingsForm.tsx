@@ -19,8 +19,10 @@ import {
   STORE_CATEGORIES,
 } from "@/lib/utils/store";
 import type {
+  CardStyle,
   CurrencyDisplay,
   ExchangeRate,
+  HeaderStyle,
   LayoutMode,
   Store,
 } from "@/types/database";
@@ -54,6 +56,13 @@ export function StoreSettingsForm({
   const [currencyDisplay, setCurrencyDisplay] = useState<CurrencyDisplay>(
     initialStore.currency_display
   );
+  const [headerStyle, setHeaderStyle] = useState<HeaderStyle>(
+    initialStore.header_style ?? "clean"
+  );
+  const [cardStyle, setCardStyle] = useState<CardStyle>(
+    initialStore.card_style ?? "rounded"
+  );
+  const [bannerText, setBannerText] = useState(initialStore.banner_text ?? "");
   const [hideBranding, setHideBranding] = useState(initialStore.hide_branding);
 
   const [autoRate, setAutoRate] = useState<ExchangeRate | null>(initialAutoRate);
@@ -215,6 +224,9 @@ export function StoreSettingsForm({
           logo_url: logoUrl,
           layout_mode: layoutMode,
           currency_display: currencyDisplay,
+          header_style: headerStyle,
+          card_style: cardStyle,
+          banner_text: bannerText.trim() || null,
           hide_branding: initialStore.plan === "pro" ? hideBranding : false,
           bcv_override_active: overrideActive,
           bcv_override_rate: parsedOverride,
@@ -544,6 +556,83 @@ export function StoreSettingsForm({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Estilo de cabecera y mensaje */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <span className="block text-sm font-medium text-slate-700">
+              Estilo de portada
+            </span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(
+                [
+                  { value: "clean", label: "Limpia" },
+                  { value: "tinted", label: "Tinte suave" },
+                  { value: "gradient", label: "Color completo" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setHeaderStyle(opt.value)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    headerStyle === opt.value
+                      ? "border-emerald-700 bg-emerald-600 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="block text-sm font-medium text-slate-700">
+              Estilo de tarjetas y botones
+            </span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(
+                [
+                  { value: "rounded", label: "Orgánico" },
+                  { value: "minimal", label: "Editorial" },
+                  { value: "pill", label: "Boutique" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setCardStyle(opt.value)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    cardStyle === opt.value
+                      ? "border-emerald-700 bg-emerald-600 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="bannerText" className="block text-sm font-medium text-slate-700">
+            Mensaje o promo de portada (opcional)
+          </label>
+          <input
+            id="bannerText"
+            type="text"
+            maxLength={100}
+            value={bannerText}
+            onChange={(e) => setBannerText(e.target.value)}
+            placeholder="Ej. Envíos gratis en Caracas · Atención de Lun a Sáb"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Aparece en tu catálogo y también en el encabezado del PDF del día.
+          </p>
         </div>
 
         <label

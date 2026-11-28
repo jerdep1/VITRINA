@@ -17,13 +17,47 @@ import { matchesProductQuery } from "@/lib/utils/search";
 import { generateDailyCatalogPdf } from "@/lib/utils/pdf";
 import type { CartItem } from "@/lib/utils/whatsapp";
 import { CartDrawer } from "@/components/store/CartDrawer";
-import type { CurrencyDisplay, Product, Store } from "@/types/database";
+import type {
+  CardStyle,
+  CurrencyDisplay,
+  HeaderStyle,
+  Product,
+  Store,
+} from "@/types/database";
 
 interface StoreCatalogProps {
   store: Store;
   products: Product[];
   effectiveRate: number | null;
   rateUpdatedAt: string | null;
+}
+
+function getCardClasses(style: CardStyle): {
+  card: string;
+  imageWrap: string;
+  button: string;
+} {
+  switch (style) {
+    case "minimal":
+      return {
+        card: "rounded-xl bg-white shadow-xs ring-1 ring-slate-200/70 transition-shadow hover:shadow-md",
+        imageWrap: "rounded-t-xl",
+        button: "rounded-lg",
+      };
+    case "pill":
+      return {
+        card: "rounded-3xl bg-white shadow-sm ring-1 ring-slate-200/60 transition-transform hover:-translate-y-0.5",
+        imageWrap: "rounded-t-3xl",
+        button: "rounded-full",
+      };
+    case "rounded":
+    default:
+      return {
+        card: "rounded-2xl bg-white border border-slate-200/90 shadow-xs transition-shadow hover:shadow-md",
+        imageWrap: "rounded-t-2xl",
+        button: "rounded-xl",
+      };
+  }
 }
 
 function PriceBlock({
@@ -44,10 +78,10 @@ function PriceBlock({
     (currencyDisplay === "bs" || currencyDisplay === "both") && rate !== null;
 
   return (
-    <div className={compact ? "text-right" : "mt-2"}>
+    <div className={compact ? "text-right" : "mt-1.5"}>
       {showUsd && (
         <p
-          className={`font-extrabold leading-tight ${
+          className={`font-extrabold leading-tight tabular-nums ${
             compact ? "text-sm" : "text-base"
           }`}
           style={{ color: primaryColor }}
@@ -57,9 +91,9 @@ function PriceBlock({
       )}
       {showBs && rate && (
         <p
-          className={`${
+          className={`tabular-nums ${
             showUsd
-              ? "text-xs text-slate-500"
+              ? "text-[11px] text-slate-500"
               : compact
               ? "text-sm font-extrabold"
               : "text-base font-extrabold"
@@ -84,6 +118,7 @@ export function StoreCatalog({
   const [currencyDisplay, setCurrencyDisplay] = useState<CurrencyDisplay>(
     store.currency_display
   );
+
   const storageKey = `vitrina_cart_${store.slug}`;
   const cartRaw = useSyncExternalStore(
     (onStoreChange) => {
@@ -114,6 +149,10 @@ export function StoreCatalog({
   }, [cartRaw]);
   const [cartOpen, setCartOpen] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
+
+  const headerStyle: HeaderStyle = store.header_style ?? "clean";
+  const cardStyle: CardStyle = store.card_style ?? "rounded";
+  const cardTheme = getCardClasses(cardStyle);
 
   function saveCartMap(nextMap: Record<string, number>) {
     try {
@@ -180,6 +219,9 @@ export function StoreCatalog({
     }
   }
 
+  const isGradientHeader = headerStyle === "gradient";
+  const isTintedHeader = headerStyle === "tinted";
+
   return (
     <div
       className={`min-h-screen flex flex-col bg-slate-50 text-slate-900 ${
@@ -187,33 +229,78 @@ export function StoreCatalog({
       }`}
       style={{ "--store-primary": store.primary_color } as React.CSSProperties}
     >
-      {/* Header del comercio */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto max-w-4xl px-4 py-3 space-y-3">
+      {/* Cabecera personalizable */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur ${
+          isGradientHeader
+            ? "border-transparent text-white"
+            : "border-slate-200/80 bg-white/95"
+        }`}
+        style={
+          isGradientHeader
+            ? {
+                background: `linear-gradient(135deg, ${store.primary_color}, #0f172a)`,
+              }
+            : isTintedHeader
+            ? {
+                backgroundColor: `color-mix(in srgb, ${store.primary_color} 8%, white)`,
+              }
+            : undefined
+        }
+      >
+        <div className="mx-auto max-w-4xl px-4 py-3.5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               {store.logo_url ? (
                 <img
                   src={store.logo_url}
                   alt={`Logo de ${store.name}`}
-                  className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 object-cover"
+                  className={`h-11 w-11 shrink-0 object-cover ${
+                    cardStyle === "pill" ? "rounded-full" : "rounded-xl"
+                  } ${
+                    isGradientHeader
+                      ? "ring-2 ring-white/40"
+                      : "border border-slate-200"
+                  }`}
                 />
               ) : (
                 <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
-                  style={{ backgroundColor: store.primary_color }}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center ${
+                    cardStyle === "pill" ? "rounded-full" : "rounded-xl"
+                  } ${
+                    isGradientHeader
+                      ? "bg-white/15 text-white"
+                      : "text-white"
+                  }`}
+                  style={
+                    !isGradientHeader
+                      ? { backgroundColor: store.primary_color }
+                      : undefined
+                  }
                 >
                   <StoreIcon className="h-5 w-5" />
                 </div>
               )}
               <div className="min-w-0">
-                <h1 className="truncate text-base font-extrabold text-slate-900 sm:text-lg">
+                <h1
+                  className={`truncate text-base font-extrabold sm:text-lg ${
+                    isGradientHeader ? "text-white" : "text-slate-900"
+                  }`}
+                >
                   {store.name}
                 </h1>
-                <p className="truncate text-xs text-slate-500">
+                <p
+                  className={`truncate text-xs ${
+                    isGradientHeader ? "text-white/80" : "text-slate-500"
+                  }`}
+                >
                   {store.category}
                   {effectiveRate && (
-                    <span className="ml-1.5 font-medium text-slate-700">
+                    <span
+                      className={`ml-1.5 font-semibold tabular-nums ${
+                        isGradientHeader ? "text-white" : "text-slate-700"
+                      }`}
+                    >
                       · Tasa BCV: Bs. {effectiveRate.toFixed(2)}
                     </span>
                   )}
@@ -228,16 +315,30 @@ export function StoreCatalog({
                 onClick={handleDownloadPdf}
                 disabled={generatingPdf || products.length === 0}
                 title="Descargar Lista PDF del día"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold transition-colors disabled:opacity-40 ${
+                  cardTheme.button
+                } ${
+                  isGradientHeader
+                    ? "bg-white/15 text-white hover:bg-white/25"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
               >
                 <FileDown className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">
-                  {generatingPdf ? "Generando..." : "PDF del día"}
+                  {generatingPdf ? "Generando..." : "PDF"}
                 </span>
               </button>
 
               {/* Switch de moneda */}
-              <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+              <div
+                className={`flex p-0.5 text-[11px] font-semibold ${
+                  cardStyle === "pill" ? "rounded-full" : "rounded-xl"
+                } ${
+                  isGradientHeader
+                    ? "bg-white/15"
+                    : "border border-slate-200 bg-slate-100"
+                }`}
+              >
                 {(
                   [
                     { id: "usd", label: "USD" },
@@ -252,13 +353,19 @@ export function StoreCatalog({
                       type="button"
                       onClick={() => setCurrencyDisplay(opt.id)}
                       disabled={opt.id !== "usd" && !effectiveRate}
-                      className={`rounded-lg px-2 py-1 transition-colors disabled:opacity-40 ${
+                      className={`px-2 py-1 transition-colors disabled:opacity-40 ${
+                        cardStyle === "pill" ? "rounded-full" : "rounded-lg"
+                      } ${
                         active
-                          ? "text-white shadow-xs"
+                          ? isGradientHeader
+                            ? "bg-white text-slate-900 shadow-xs"
+                            : "text-white shadow-xs"
+                          : isGradientHeader
+                          ? "text-white/80 hover:text-white"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                       style={
-                        active
+                        active && !isGradientHeader
                           ? { backgroundColor: store.primary_color }
                           : undefined
                       }
@@ -271,15 +378,37 @@ export function StoreCatalog({
             </div>
           </div>
 
+          {store.banner_text && (
+            <p
+              className={`rounded-xl px-3 py-1.5 text-xs font-medium ${
+                isGradientHeader
+                  ? "bg-white/15 text-white"
+                  : "bg-slate-100/90 text-slate-700"
+              }`}
+            >
+              {store.banner_text}
+            </p>
+          )}
+
           {/* Buscador instantáneo */}
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search
+              className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                isGradientHeader ? "text-white/70" : "text-slate-400"
+              }`}
+            />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar producto, SKU, marca, talla..."
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-slate-500 focus:bg-white focus:outline-none"
+              className={`w-full py-2.5 pl-10 pr-4 text-sm focus:outline-none ${
+                cardStyle === "pill" ? "rounded-full" : "rounded-xl"
+              } ${
+                isGradientHeader
+                  ? "bg-white/15 text-white placeholder:text-white/70 focus:bg-white/25"
+                  : "border border-slate-200 bg-slate-50 text-slate-900 focus:border-slate-400 focus:bg-white"
+              }`}
             />
           </div>
 
@@ -293,13 +422,19 @@ export function StoreCatalog({
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                    className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                       active
-                        ? "text-white"
+                        ? isGradientHeader
+                          ? "bg-white text-slate-900"
+                          : "text-white"
+                        : isGradientHeader
+                        ? "bg-white/15 text-white/90 hover:bg-white/25"
                         : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
                     }`}
                     style={
-                      active ? { backgroundColor: store.primary_color } : undefined
+                      active && !isGradientHeader
+                        ? { backgroundColor: store.primary_color }
+                        : undefined
                     }
                   >
                     {cat}
@@ -321,7 +456,7 @@ export function StoreCatalog({
         )}
 
         {filteredProducts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <Package className="mx-auto h-9 w-9 text-slate-400" />
             <p className="mt-2 text-sm font-semibold text-slate-700">
               {products.length === 0
@@ -331,7 +466,7 @@ export function StoreCatalog({
           </div>
         ) : store.layout_mode === "grid" ? (
           /* VISTA CUADRÍCULA */
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
             {filteredProducts.map((product) => {
               const attrEntries = Object.entries(product.attributes ?? {});
               const qty = cartMap[product.id] ?? 0;
@@ -339,12 +474,14 @@ export function StoreCatalog({
               return (
                 <article
                   key={product.id}
-                  className={`flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs ${
-                    !product.is_available ? "opacity-65" : ""
-                  }`}
+                  className={`flex flex-col justify-between overflow-hidden ${
+                    cardTheme.card
+                  } ${!product.is_available ? "opacity-60" : ""}`}
                 >
                   <div>
-                    <div className="relative aspect-square w-full bg-slate-100">
+                    <div
+                      className={`relative aspect-square w-full overflow-hidden bg-slate-100 ${cardTheme.imageWrap}`}
+                    >
                       {product.image_url ? (
                         <img
                           src={product.image_url}
@@ -359,26 +496,26 @@ export function StoreCatalog({
                       )}
 
                       {!product.is_available && (
-                        <span className="absolute left-2 top-2 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[10px] font-bold text-white">
                           Agotado
                         </span>
                       )}
                     </div>
 
-                    <div className="p-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    <div className="p-3.5 pb-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                         {product.category}
                       </p>
-                      <h2 className="mt-0.5 line-clamp-2 text-sm font-bold text-slate-900">
+                      <h2 className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900">
                         {product.name}
                       </h2>
 
                       {attrEntries.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1">
+                        <div className="mt-2 flex flex-wrap gap-1">
                           {attrEntries.slice(0, 3).map(([k, v]) => (
                             <span
                               key={k}
-                              className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600"
+                              className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
                             >
                               {k}: {String(v)}
                             </span>
@@ -388,7 +525,7 @@ export function StoreCatalog({
                     </div>
                   </div>
 
-                  <div className="px-3 pb-3 space-y-2.5">
+                  <div className="px-3.5 pb-3.5 space-y-2.5">
                     <PriceBlock
                       priceUsd={Number(product.price_usd)}
                       rate={effectiveRate}
@@ -401,13 +538,15 @@ export function StoreCatalog({
                         <button
                           type="button"
                           onClick={() => updateCartQty(product.id, 1)}
-                          className="w-full rounded-xl py-2 text-xs font-bold text-white transition-opacity hover:opacity-95"
+                          className={`w-full py-2 text-xs font-bold text-white transition-transform active:scale-[0.98] hover:opacity-95 ${cardTheme.button}`}
                           style={{ backgroundColor: store.primary_color }}
                         >
                           Agregar
                         </button>
                       ) : (
-                        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2 py-1">
+                        <div
+                          className={`flex items-center justify-between border border-slate-200 bg-slate-50 px-2 py-1 ${cardTheme.button}`}
+                        >
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, -1)}
@@ -416,7 +555,7 @@ export function StoreCatalog({
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="text-xs font-bold">{qty}</span>
+                          <span className="text-xs font-bold tabular-nums">{qty}</span>
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, 1)}
@@ -434,7 +573,7 @@ export function StoreCatalog({
           </div>
         ) : (
           /* VISTA LISTA COMPACTA */
-          <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div className="space-y-2">
             {filteredProducts.map((product) => {
               const attrEntries = Object.entries(product.attributes ?? {});
               const qty = cartMap[product.id] ?? 0;
@@ -443,8 +582,8 @@ export function StoreCatalog({
                 <article
                   key={product.id}
                   className={`flex items-center justify-between gap-3 p-3.5 ${
-                    !product.is_available ? "opacity-60" : ""
-                  }`}
+                    cardTheme.card
+                  } ${!product.is_available ? "opacity-60" : ""}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {product.image_url && (
@@ -452,7 +591,9 @@ export function StoreCatalog({
                         src={product.image_url}
                         alt={product.name}
                         loading="lazy"
-                        className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 object-cover"
+                        className={`h-13 w-13 shrink-0 border border-slate-200 object-cover ${
+                          cardStyle === "pill" ? "rounded-2xl" : "rounded-xl"
+                        }`}
                       />
                     )}
                     <div className="min-w-0">
@@ -461,7 +602,7 @@ export function StoreCatalog({
                           {product.name}
                         </h2>
                         {product.sku && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono text-slate-500">
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono text-slate-500">
                             {product.sku}
                           </span>
                         )}
@@ -503,13 +644,15 @@ export function StoreCatalog({
                           type="button"
                           onClick={() => updateCartQty(product.id, 1)}
                           aria-label={`Agregar ${product.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-xl text-white hover:opacity-95"
+                          className={`flex h-9 w-9 items-center justify-center text-white transition-transform active:scale-95 hover:opacity-95 ${cardTheme.button}`}
                           style={{ backgroundColor: store.primary_color }}
                         >
                           <Plus className="h-4 w-4" />
                         </button>
                       ) : (
-                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-1">
+                        <div
+                          className={`flex items-center gap-1 border border-slate-200 bg-slate-50 px-1.5 py-1 ${cardTheme.button}`}
+                        >
                           <button
                             type="button"
                             onClick={() => updateCartQty(product.id, -1)}
@@ -518,7 +661,7 @@ export function StoreCatalog({
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-4 text-center text-xs font-bold">
+                          <span className="w-4 text-center text-xs font-bold tabular-nums">
                             {qty}
                           </span>
                           <button
@@ -547,7 +690,7 @@ export function StoreCatalog({
               <p className="text-xs font-medium text-slate-500">
                 {totalItems} {totalItems === 1 ? "producto" : "productos"} en tu pedido
               </p>
-              <p className="text-sm font-extrabold text-slate-900">
+              <p className="text-sm font-extrabold text-slate-900 tabular-nums">
                 ${formatUsd(totalUsd)}
                 {effectiveRate && (
                   <span className="ml-2 text-xs font-semibold text-slate-500">
@@ -560,7 +703,7 @@ export function StoreCatalog({
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm hover:opacity-95"
+              className={`inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-white shadow-sm transition-transform active:scale-[0.98] hover:opacity-95 ${cardTheme.button}`}
               style={{ backgroundColor: store.primary_color }}
             >
               <ShoppingBag className="h-4 w-4" />
