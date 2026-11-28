@@ -46,6 +46,31 @@ create trigger stores_set_updated_at
   before update on public.stores
   for each row execute function public.set_updated_at();
 
+-- Seguridad: impedir que un comercio se auto-promocione a Pro u oculte marca en Free
+create or replace function public.protect_store_billing_fields()
+returns trigger
+language plpgsql
+as $$
+declare
+  jwt_role text := coalesce(current_setting('request.jwt.claim.role', true), '');
+begin
+  if jwt_role in ('anon', 'authenticated') then
+    if new.plan is distinct from old.plan then
+      raise exception 'Solo el administrador de la plataforma puede cambiar el plan.';
+    end if;
+    if new.plan = 'free' and new.hide_branding = true then
+      new.hide_branding := false;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists stores_protect_billing on public.stores;
+create trigger stores_protect_billing
+  before update on public.stores
+  for each row execute function public.protect_store_billing_fields();
+
 -- 2. Tabla de Productos (Modelo flexible con JSONB para cualquier rubro)
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
@@ -70,6 +95,31 @@ drop trigger if exists products_set_updated_at on public.products;
 create trigger products_set_updated_at
   before update on public.products
   for each row execute function public.set_updated_at();
+
+-- Seguridad: hacer cumplir el límite de 20 productos para Plan Free en BD
+create or replace function public.enforce_free_product_limit()
+returns trigger
+language plpgsql
+as $$
+declare
+  store_plan text;
+  current_count integer;
+begin
+  select plan into store_plan from public.stores where id = new.store_id;
+  if store_plan = 'free' then
+    select count(*) into current_count from public.products where store_id = new.store_id;
+    if current_count >= 20 then
+      raise exception 'Alcanzaste el límite de 20 productos del Plan Free.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists products_enforce_free_limit on public.products;
+create trigger products_enforce_free_limit
+  before insert on public.products
+  for each row execute function public.enforce_free_product_limit();
 
 -- 3. Tabla de Tasas BCV (Respaldo histórico diario)
 create table if not exists public.exchange_rates (
