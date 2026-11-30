@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { resolveStoreBcvRate } from "@/lib/bcv";
 import { StoreCatalog } from "@/components/store/StoreCatalog";
 import type { ExchangeRate, Product, Store } from "@/types/database";
+
+export const revalidate = 30;
 
 interface StorePageProps {
   params: Promise<{ slug: string }>;
@@ -23,7 +25,7 @@ export async function generateMetadata({
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data: store } = await supabase
       .from("stores")
       .select("name, category")
@@ -49,7 +51,7 @@ async function StoreCatalogLoader({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const { data: store } = await supabase
     .from("stores")
