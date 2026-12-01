@@ -1,0 +1,1333 @@
+{
+  "language": "es",
+  "duration": 103.631,
+  "phrases": [
+    {
+      "text": "¿Sigues pasando listas largas por chat o recalculando precios cada mañana?",
+      "start": 0.0,
+      "end": 4.16
+    },
+    {
+      "text": "Mira cómo se ve por dentro Vitrina, la herramienta para comercios en Venezuela,",
+      "start": 5.18,
+      "end": 9.4
+    },
+    {
+      "text": "con un enlace liviano que abre rápido hasta con pocos megas.",
+      "start": 10.34,
+      "end": 13.96
+    },
+    {
+      "text": "Así es exactamente lo que ven tus clientes cuando abren tu catálogo.",
+      "start": 14.34,
+      "end": 17.76
+    },
+    {
+      "text": "Tú publicas en dólares y el sistema muestra el monto en bolívares,",
+      "start": 18.5,
+      "end": 22.26
+    },
+    {
+      "text": "actualizado automáticamente cada mañana, sin pasarelas complicadas.",
+      "start": 22.58,
+      "end": 26.68
+    },
+    {
+      "text": "Cuando tu cliente elige sus productos, arma su carrito en segundos",
+      "start": 26.68,
+      "end": 30.98
+    },
+    {
+      "text": "y a ti te llega un mensaje ordenado a WhatsApp con cantidades, dólares, bolívares y nota.",
+      "start": 30.98,
+      "end": 37.5
+    },
+    {
+      "text": "¿Tienes cien productos en Excel o en un texto de WhatsApp?",
+      "start": 38.94,
+      "end": 42.36
+    },
+    {
+      "text": "Solo pegas tu lista o subes tu CSV y la Inteligencia Artificial organiza categorías y atributos.",
+      "start": 43.34,
+      "end": 50.0
+    },
+    {
+      "text": "Tus compradores se encuentran todos sin rodeos por nombre, SKU, talla o marca.",
+      "start": 50.3,
+      "end": 55.52
+    },
+    {
+      "text": "Aunque escriban las palabras en desorden.",
+      "start": 55.52,
+      "end": 57.92
+    },
+    {
+      "text": "Además, diseñas tu tienda a tu estilo, cuadrícula o lista compacta, portada, logo y tu color.",
+      "start": 58.8,
+      "end": 66.64
+    },
+    {
+      "text": "¿Y si igual necesitas pasar la lista por grupos de difusión?",
+      "start": 67.42,
+      "end": 70.84
+    },
+    {
+      "text": "Descargas el PDF del día con fotos, tu logo y precios en dólares con un clic.",
+      "start": 71.68,
+      "end": 76.64
+    },
+    {
+      "text": "Funciona perfecto para ropa y calzado, tecnología, alimentos, ferretería, repuestos y mayoristas.",
+      "start": 77.12,
+      "end": 84.22
+    },
+    {
+      "text": "Y lo mejor, puedes empezar gratis con hasta 20 productos.",
+      "start": 84.22,
+      "end": 88.24
+    },
+    {
+      "text": "Solo entras, creas tu cuenta en un minuto con tu correo",
+      "start": 89.02,
+      "end": 92.44
+    },
+    {
+      "text": "y ya tienes tu enlace propio para compartir en tu biografía y por WhatsApp.",
+      "start": 92.44,
+      "end": 96.26
+    },
+    {
+      "text": "Deja de perder tiempo respondiendo precios uno por uno.",
+      "start": 97.16,
+      "end": 100.48
+    },
+    {
+      "text": "Crea tu tienda hoy en vitrina.",
+      "start": 101.18,
+      "end": 103.22
+    }
+  ],
+  "words": [
+    {
+      "word": "¿Sigues",
+      "start": 0.0,
+      "end": 0.44
+    },
+    {
+      "word": "pasando",
+      "start": 0.44,
+      "end": 0.82
+    },
+    {
+      "word": "listas",
+      "start": 0.82,
+      "end": 1.26
+    },
+    {
+      "word": "largas",
+      "start": 1.26,
+      "end": 1.62
+    },
+    {
+      "word": "por",
+      "start": 1.62,
+      "end": 1.86
+    },
+    {
+      "word": "chat",
+      "start": 1.86,
+      "end": 2.2
+    },
+    {
+      "word": "o",
+      "start": 2.2,
+      "end": 2.56
+    },
+    {
+      "word": "recalculando",
+      "start": 2.56,
+      "end": 3.2
+    },
+    {
+      "word": "precios",
+      "start": 3.2,
+      "end": 3.56
+    },
+    {
+      "word": "cada",
+      "start": 3.56,
+      "end": 3.76
+    },
+    {
+      "word": "mañana?",
+      "start": 3.76,
+      "end": 4.16
+    },
+    {
+      "word": "Mira",
+      "start": 5.18,
+      "end": 5.38
+    },
+    {
+      "word": "cómo",
+      "start": 5.38,
+      "end": 5.58
+    },
+    {
+      "word": "se",
+      "start": 5.58,
+      "end": 5.76
+    },
+    {
+      "word": "ve",
+      "start": 5.76,
+      "end": 5.84
+    },
+    {
+      "word": "por",
+      "start": 5.84,
+      "end": 6.08
+    },
+    {
+      "word": "dentro",
+      "start": 6.08,
+      "end": 6.32
+    },
+    {
+      "word": "Vitrina,",
+      "start": 6.32,
+      "end": 6.82
+    },
+    {
+      "word": "la",
+      "start": 7.4,
+      "end": 7.54
+    },
+    {
+      "word": "herramienta",
+      "start": 7.54,
+      "end": 8.0
+    },
+    {
+      "word": "para",
+      "start": 8.0,
+      "end": 8.28
+    },
+    {
+      "word": "comercios",
+      "start": 8.28,
+      "end": 8.74
+    },
+    {
+      "word": "en",
+      "start": 8.74,
+      "end": 8.96
+    },
+    {
+      "word": "Venezuela,",
+      "start": 8.96,
+      "end": 9.4
+    },
+    {
+      "word": "con",
+      "start": 10.34,
+      "end": 10.54
+    },
+    {
+      "word": "un",
+      "start": 10.54,
+      "end": 10.74
+    },
+    {
+      "word": "enlace",
+      "start": 10.74,
+      "end": 11.02
+    },
+    {
+      "word": "liviano",
+      "start": 11.02,
+      "end": 11.46
+    },
+    {
+      "word": "que",
+      "start": 11.46,
+      "end": 11.68
+    },
+    {
+      "word": "abre",
+      "start": 11.68,
+      "end": 11.84
+    },
+    {
+      "word": "rápido",
+      "start": 11.84,
+      "end": 12.24
+    },
+    {
+      "word": "hasta",
+      "start": 12.24,
+      "end": 12.46
+    },
+    {
+      "word": "con",
+      "start": 12.46,
+      "end": 12.74
+    },
+    {
+      "word": "pocos",
+      "start": 12.74,
+      "end": 12.98
+    },
+    {
+      "word": "megas.",
+      "start": 12.98,
+      "end": 13.96
+    },
+    {
+      "word": "Así",
+      "start": 14.34,
+      "end": 14.52
+    },
+    {
+      "word": "es",
+      "start": 14.52,
+      "end": 14.8
+    },
+    {
+      "word": "exactamente",
+      "start": 14.8,
+      "end": 15.3
+    },
+    {
+      "word": "lo",
+      "start": 15.3,
+      "end": 15.52
+    },
+    {
+      "word": "que",
+      "start": 15.52,
+      "end": 15.66
+    },
+    {
+      "word": "ven",
+      "start": 15.66,
+      "end": 15.74
+    },
+    {
+      "word": "tus",
+      "start": 15.74,
+      "end": 15.96
+    },
+    {
+      "word": "clientes",
+      "start": 15.96,
+      "end": 16.4
+    },
+    {
+      "word": "cuando",
+      "start": 16.4,
+      "end": 16.66
+    },
+    {
+      "word": "abren",
+      "start": 16.66,
+      "end": 16.92
+    },
+    {
+      "word": "tu",
+      "start": 16.92,
+      "end": 17.16
+    },
+    {
+      "word": "catálogo.",
+      "start": 17.16,
+      "end": 17.76
+    },
+    {
+      "word": "Tú",
+      "start": 18.5,
+      "end": 18.68
+    },
+    {
+      "word": "publicas",
+      "start": 18.68,
+      "end": 19.18
+    },
+    {
+      "word": "en",
+      "start": 19.18,
+      "end": 19.32
+    },
+    {
+      "word": "dólares",
+      "start": 19.32,
+      "end": 19.7
+    },
+    {
+      "word": "y",
+      "start": 19.7,
+      "end": 20.08
+    },
+    {
+      "word": "el",
+      "start": 20.08,
+      "end": 20.26
+    },
+    {
+      "word": "sistema",
+      "start": 20.26,
+      "end": 20.54
+    },
+    {
+      "word": "muestra",
+      "start": 20.54,
+      "end": 20.94
+    },
+    {
+      "word": "el",
+      "start": 20.94,
+      "end": 21.12
+    },
+    {
+      "word": "monto",
+      "start": 21.12,
+      "end": 21.3
+    },
+    {
+      "word": "en",
+      "start": 21.3,
+      "end": 21.48
+    },
+    {
+      "word": "bolívares,",
+      "start": 21.48,
+      "end": 22.26
+    },
+    {
+      "word": "actualizado",
+      "start": 22.58,
+      "end": 23.16
+    },
+    {
+      "word": "automáticamente",
+      "start": 23.16,
+      "end": 24.14
+    },
+    {
+      "word": "cada",
+      "start": 24.14,
+      "end": 24.38
+    },
+    {
+      "word": "mañana,",
+      "start": 24.38,
+      "end": 24.88
+    },
+    {
+      "word": "sin",
+      "start": 25.24,
+      "end": 25.42
+    },
+    {
+      "word": "pasarelas",
+      "start": 25.42,
+      "end": 25.92
+    },
+    {
+      "word": "complicadas.",
+      "start": 25.92,
+      "end": 26.68
+    },
+    {
+      "word": "Cuando",
+      "start": 26.68,
+      "end": 27.52
+    },
+    {
+      "word": "tu",
+      "start": 27.52,
+      "end": 27.72
+    },
+    {
+      "word": "cliente",
+      "start": 27.72,
+      "end": 28.16
+    },
+    {
+      "word": "elige",
+      "start": 28.16,
+      "end": 28.42
+    },
+    {
+      "word": "sus",
+      "start": 28.42,
+      "end": 28.68
+    },
+    {
+      "word": "productos,",
+      "start": 28.68,
+      "end": 29.22
+    },
+    {
+      "word": "arma",
+      "start": 29.74,
+      "end": 29.82
+    },
+    {
+      "word": "su",
+      "start": 29.82,
+      "end": 30.02
+    },
+    {
+      "word": "carrito",
+      "start": 30.02,
+      "end": 30.38
+    },
+    {
+      "word": "en",
+      "start": 30.38,
+      "end": 30.64
+    },
+    {
+      "word": "segundos",
+      "start": 30.64,
+      "end": 30.98
+    },
+    {
+      "word": "y",
+      "start": 30.98,
+      "end": 31.48
+    },
+    {
+      "word": "a",
+      "start": 31.48,
+      "end": 31.68
+    },
+    {
+      "word": "ti",
+      "start": 31.68,
+      "end": 31.78
+    },
+    {
+      "word": "te",
+      "start": 31.78,
+      "end": 32.02
+    },
+    {
+      "word": "llega",
+      "start": 32.02,
+      "end": 32.18
+    },
+    {
+      "word": "un",
+      "start": 32.18,
+      "end": 32.38
+    },
+    {
+      "word": "mensaje",
+      "start": 32.38,
+      "end": 32.86
+    },
+    {
+      "word": "ordenado",
+      "start": 32.86,
+      "end": 33.42
+    },
+    {
+      "word": "a",
+      "start": 33.42,
+      "end": 33.56
+    },
+    {
+      "word": "WhatsApp",
+      "start": 33.56,
+      "end": 33.92
+    },
+    {
+      "word": "con",
+      "start": 33.92,
+      "end": 34.22
+    },
+    {
+      "word": "cantidades,",
+      "start": 34.22,
+      "end": 35.02
+    },
+    {
+      "word": "dólares,",
+      "start": 35.3,
+      "end": 35.74
+    },
+    {
+      "word": "bolívares",
+      "start": 36.2,
+      "end": 36.82
+    },
+    {
+      "word": "y",
+      "start": 36.82,
+      "end": 37.16
+    },
+    {
+      "word": "nota.",
+      "start": 37.16,
+      "end": 37.5
+    },
+    {
+      "word": "¿Tienes",
+      "start": 38.94,
+      "end": 39.38
+    },
+    {
+      "word": "cien",
+      "start": 39.38,
+      "end": 39.68
+    },
+    {
+      "word": "productos",
+      "start": 39.68,
+      "end": 40.16
+    },
+    {
+      "word": "en",
+      "start": 40.16,
+      "end": 40.42
+    },
+    {
+      "word": "Excel",
+      "start": 40.42,
+      "end": 40.82
+    },
+    {
+      "word": "o",
+      "start": 40.82,
+      "end": 41.2
+    },
+    {
+      "word": "en",
+      "start": 41.2,
+      "end": 41.36
+    },
+    {
+      "word": "un",
+      "start": 41.36,
+      "end": 41.52
+    },
+    {
+      "word": "texto",
+      "start": 41.52,
+      "end": 41.82
+    },
+    {
+      "word": "de",
+      "start": 41.82,
+      "end": 42.0
+    },
+    {
+      "word": "WhatsApp?",
+      "start": 42.0,
+      "end": 42.36
+    },
+    {
+      "word": "Solo",
+      "start": 43.34,
+      "end": 43.68
+    },
+    {
+      "word": "pegas",
+      "start": 43.68,
+      "end": 44.02
+    },
+    {
+      "word": "tu",
+      "start": 44.02,
+      "end": 44.18
+    },
+    {
+      "word": "lista",
+      "start": 44.18,
+      "end": 44.6
+    },
+    {
+      "word": "o",
+      "start": 44.6,
+      "end": 45.06
+    },
+    {
+      "word": "subes",
+      "start": 45.06,
+      "end": 45.36
+    },
+    {
+      "word": "tu",
+      "start": 45.36,
+      "end": 45.62
+    },
+    {
+      "word": "CSV",
+      "start": 45.62,
+      "end": 46.02
+    },
+    {
+      "word": "y",
+      "start": 46.02,
+      "end": 46.56
+    },
+    {
+      "word": "la",
+      "start": 46.56,
+      "end": 46.8
+    },
+    {
+      "word": "Inteligencia",
+      "start": 46.8,
+      "end": 47.3
+    },
+    {
+      "word": "Artificial",
+      "start": 47.3,
+      "end": 47.9
+    },
+    {
+      "word": "organiza",
+      "start": 47.9,
+      "end": 48.48
+    },
+    {
+      "word": "categorías",
+      "start": 48.48,
+      "end": 49.16
+    },
+    {
+      "word": "y",
+      "start": 49.16,
+      "end": 49.36
+    },
+    {
+      "word": "atributos.",
+      "start": 49.36,
+      "end": 50.0
+    },
+    {
+      "word": "Tus",
+      "start": 50.3,
+      "end": 50.52
+    },
+    {
+      "word": "compradores",
+      "start": 50.52,
+      "end": 51.08
+    },
+    {
+      "word": "se",
+      "start": 51.08,
+      "end": 51.26
+    },
+    {
+      "word": "encuentran",
+      "start": 51.26,
+      "end": 51.64
+    },
+    {
+      "word": "todos",
+      "start": 51.64,
+      "end": 51.96
+    },
+    {
+      "word": "sin",
+      "start": 51.96,
+      "end": 52.2
+    },
+    {
+      "word": "rodeos",
+      "start": 52.2,
+      "end": 52.56
+    },
+    {
+      "word": "por",
+      "start": 52.56,
+      "end": 52.78
+    },
+    {
+      "word": "nombre,",
+      "start": 52.78,
+      "end": 53.14
+    },
+    {
+      "word": "SKU,",
+      "start": 53.66,
+      "end": 54.46
+    },
+    {
+      "word": "talla",
+      "start": 54.7,
+      "end": 54.98
+    },
+    {
+      "word": "o",
+      "start": 54.98,
+      "end": 55.12
+    },
+    {
+      "word": "marca.",
+      "start": 55.12,
+      "end": 55.52
+    },
+    {
+      "word": "Aunque",
+      "start": 55.52,
+      "end": 56.32
+    },
+    {
+      "word": "escriban",
+      "start": 56.32,
+      "end": 56.76
+    },
+    {
+      "word": "las",
+      "start": 56.76,
+      "end": 57.04
+    },
+    {
+      "word": "palabras",
+      "start": 57.04,
+      "end": 57.34
+    },
+    {
+      "word": "en",
+      "start": 57.34,
+      "end": 57.6
+    },
+    {
+      "word": "desorden.",
+      "start": 57.6,
+      "end": 57.92
+    },
+    {
+      "word": "Además,",
+      "start": 58.8,
+      "end": 59.44
+    },
+    {
+      "word": "diseñas",
+      "start": 59.86,
+      "end": 60.04
+    },
+    {
+      "word": "tu",
+      "start": 60.04,
+      "end": 60.24
+    },
+    {
+      "word": "tienda",
+      "start": 60.24,
+      "end": 60.58
+    },
+    {
+      "word": "a",
+      "start": 60.58,
+      "end": 60.76
+    },
+    {
+      "word": "tu",
+      "start": 60.76,
+      "end": 60.92
+    },
+    {
+      "word": "estilo,",
+      "start": 60.92,
+      "end": 61.36
+    },
+    {
+      "word": "cuadrícula",
+      "start": 62.1,
+      "end": 62.82
+    },
+    {
+      "word": "o",
+      "start": 62.82,
+      "end": 63.06
+    },
+    {
+      "word": "lista",
+      "start": 63.06,
+      "end": 63.32
+    },
+    {
+      "word": "compacta,",
+      "start": 63.32,
+      "end": 64.26
+    },
+    {
+      "word": "portada,",
+      "start": 64.5,
+      "end": 65.28
+    },
+    {
+      "word": "logo",
+      "start": 65.54,
+      "end": 65.84
+    },
+    {
+      "word": "y",
+      "start": 65.84,
+      "end": 66.16
+    },
+    {
+      "word": "tu",
+      "start": 66.16,
+      "end": 66.34
+    },
+    {
+      "word": "color.",
+      "start": 66.34,
+      "end": 66.64
+    },
+    {
+      "word": "¿Y",
+      "start": 67.42,
+      "end": 67.62
+    },
+    {
+      "word": "si",
+      "start": 67.62,
+      "end": 67.84
+    },
+    {
+      "word": "igual",
+      "start": 67.84,
+      "end": 68.06
+    },
+    {
+      "word": "necesitas",
+      "start": 68.06,
+      "end": 68.64
+    },
+    {
+      "word": "pasar",
+      "start": 68.64,
+      "end": 69.02
+    },
+    {
+      "word": "la",
+      "start": 69.02,
+      "end": 69.18
+    },
+    {
+      "word": "lista",
+      "start": 69.18,
+      "end": 69.44
+    },
+    {
+      "word": "por",
+      "start": 69.44,
+      "end": 69.68
+    },
+    {
+      "word": "grupos",
+      "start": 69.68,
+      "end": 70.02
+    },
+    {
+      "word": "de",
+      "start": 70.02,
+      "end": 70.28
+    },
+    {
+      "word": "difusión?",
+      "start": 70.28,
+      "end": 70.84
+    },
+    {
+      "word": "Descargas",
+      "start": 71.68,
+      "end": 72.24
+    },
+    {
+      "word": "el",
+      "start": 72.24,
+      "end": 72.52
+    },
+    {
+      "word": "PDF",
+      "start": 72.52,
+      "end": 72.84
+    },
+    {
+      "word": "del",
+      "start": 72.84,
+      "end": 73.16
+    },
+    {
+      "word": "día",
+      "start": 73.16,
+      "end": 73.4
+    },
+    {
+      "word": "con",
+      "start": 73.4,
+      "end": 73.66
+    },
+    {
+      "word": "fotos,",
+      "start": 73.66,
+      "end": 74.12
+    },
+    {
+      "word": "tu",
+      "start": 74.4,
+      "end": 74.52
+    },
+    {
+      "word": "logo",
+      "start": 74.52,
+      "end": 74.78
+    },
+    {
+      "word": "y",
+      "start": 74.78,
+      "end": 74.98
+    },
+    {
+      "word": "precios",
+      "start": 74.98,
+      "end": 75.36
+    },
+    {
+      "word": "en",
+      "start": 75.36,
+      "end": 75.56
+    },
+    {
+      "word": "dólares",
+      "start": 75.56,
+      "end": 75.84
+    },
+    {
+      "word": "con",
+      "start": 75.84,
+      "end": 76.14
+    },
+    {
+      "word": "un",
+      "start": 76.14,
+      "end": 76.38
+    },
+    {
+      "word": "clic.",
+      "start": 76.38,
+      "end": 76.64
+    },
+    {
+      "word": "Funciona",
+      "start": 77.12,
+      "end": 77.56
+    },
+    {
+      "word": "perfecto",
+      "start": 77.56,
+      "end": 78.0
+    },
+    {
+      "word": "para",
+      "start": 78.0,
+      "end": 78.2
+    },
+    {
+      "word": "ropa",
+      "start": 78.2,
+      "end": 78.5
+    },
+    {
+      "word": "y",
+      "start": 78.5,
+      "end": 78.54
+    },
+    {
+      "word": "calzado,",
+      "start": 78.54,
+      "end": 79.14
+    },
+    {
+      "word": "tecnología,",
+      "start": 79.56,
+      "end": 80.06
+    },
+    {
+      "word": "alimentos,",
+      "start": 80.62,
+      "end": 81.16
+    },
+    {
+      "word": "ferretería,",
+      "start": 81.62,
+      "end": 82.38
+    },
+    {
+      "word": "repuestos",
+      "start": 82.78,
+      "end": 83.28
+    },
+    {
+      "word": "y",
+      "start": 83.28,
+      "end": 83.52
+    },
+    {
+      "word": "mayoristas.",
+      "start": 83.52,
+      "end": 84.22
+    },
+    {
+      "word": "Y",
+      "start": 84.22,
+      "end": 84.74
+    },
+    {
+      "word": "lo",
+      "start": 84.74,
+      "end": 84.92
+    },
+    {
+      "word": "mejor,",
+      "start": 84.92,
+      "end": 85.28
+    },
+    {
+      "word": "puedes",
+      "start": 85.82,
+      "end": 86.06
+    },
+    {
+      "word": "empezar",
+      "start": 86.06,
+      "end": 86.48
+    },
+    {
+      "word": "gratis",
+      "start": 86.48,
+      "end": 86.94
+    },
+    {
+      "word": "con",
+      "start": 86.94,
+      "end": 87.14
+    },
+    {
+      "word": "hasta",
+      "start": 87.14,
+      "end": 87.34
+    },
+    {
+      "word": "20",
+      "start": 87.34,
+      "end": 87.66
+    },
+    {
+      "word": "productos.",
+      "start": 87.66,
+      "end": 88.24
+    },
+    {
+      "word": "Solo",
+      "start": 89.02,
+      "end": 89.28
+    },
+    {
+      "word": "entras,",
+      "start": 89.28,
+      "end": 89.96
+    },
+    {
+      "word": "creas",
+      "start": 90.3,
+      "end": 90.5
+    },
+    {
+      "word": "tu",
+      "start": 90.5,
+      "end": 90.64
+    },
+    {
+      "word": "cuenta",
+      "start": 90.64,
+      "end": 90.9
+    },
+    {
+      "word": "en",
+      "start": 90.9,
+      "end": 91.1
+    },
+    {
+      "word": "un",
+      "start": 91.1,
+      "end": 91.24
+    },
+    {
+      "word": "minuto",
+      "start": 91.24,
+      "end": 91.54
+    },
+    {
+      "word": "con",
+      "start": 91.54,
+      "end": 91.74
+    },
+    {
+      "word": "tu",
+      "start": 91.74,
+      "end": 91.86
+    },
+    {
+      "word": "correo",
+      "start": 91.86,
+      "end": 92.44
+    },
+    {
+      "word": "y",
+      "start": 92.44,
+      "end": 92.82
+    },
+    {
+      "word": "ya",
+      "start": 92.82,
+      "end": 93.02
+    },
+    {
+      "word": "tienes",
+      "start": 93.02,
+      "end": 93.24
+    },
+    {
+      "word": "tu",
+      "start": 93.24,
+      "end": 93.38
+    },
+    {
+      "word": "enlace",
+      "start": 93.38,
+      "end": 93.72
+    },
+    {
+      "word": "propio",
+      "start": 93.72,
+      "end": 94.02
+    },
+    {
+      "word": "para",
+      "start": 94.02,
+      "end": 94.32
+    },
+    {
+      "word": "compartir",
+      "start": 94.32,
+      "end": 94.7
+    },
+    {
+      "word": "en",
+      "start": 94.7,
+      "end": 94.88
+    },
+    {
+      "word": "tu",
+      "start": 94.88,
+      "end": 95.0
+    },
+    {
+      "word": "biografía",
+      "start": 95.0,
+      "end": 95.6
+    },
+    {
+      "word": "y",
+      "start": 95.6,
+      "end": 95.72
+    },
+    {
+      "word": "por",
+      "start": 95.72,
+      "end": 95.86
+    },
+    {
+      "word": "WhatsApp.",
+      "start": 95.86,
+      "end": 96.26
+    },
+    {
+      "word": "Deja",
+      "start": 97.16,
+      "end": 97.48
+    },
+    {
+      "word": "de",
+      "start": 97.48,
+      "end": 97.66
+    },
+    {
+      "word": "perder",
+      "start": 97.66,
+      "end": 97.94
+    },
+    {
+      "word": "tiempo",
+      "start": 97.94,
+      "end": 98.26
+    },
+    {
+      "word": "respondiendo",
+      "start": 98.26,
+      "end": 98.96
+    },
+    {
+      "word": "precios",
+      "start": 98.96,
+      "end": 99.52
+    },
+    {
+      "word": "uno",
+      "start": 99.52,
+      "end": 99.82
+    },
+    {
+      "word": "por",
+      "start": 99.82,
+      "end": 100.06
+    },
+    {
+      "word": "uno.",
+      "start": 100.06,
+      "end": 100.48
+    },
+    {
+      "word": "Crea",
+      "start": 101.18,
+      "end": 101.46
+    },
+    {
+      "word": "tu",
+      "start": 101.46,
+      "end": 101.58
+    },
+    {
+      "word": "tienda",
+      "start": 101.58,
+      "end": 102.02
+    },
+    {
+      "word": "hoy",
+      "start": 102.02,
+      "end": 102.46
+    },
+    {
+      "word": "en",
+      "start": 102.46,
+      "end": 102.84
+    },
+    {
+      "word": "vitrina.",
+      "start": 102.84,
+      "end": 103.22
+    }
+  ]
+}
