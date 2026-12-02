@@ -22,7 +22,7 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Tienda y BCV", icon: Settings },
+  { href: "/admin", label: "Tienda y Tasas", icon: Settings },
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/importar", label: "Importar IA", icon: Sparkles },
 ];
@@ -40,7 +40,7 @@ export function AdminShell({ store, children }: AdminShellProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 sm:pb-8">
+    <div className="min-h-screen bg-slate-50 pb-28 sm:pb-8">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -139,8 +139,8 @@ export function AdminShell({ store, children }: AdminShellProps) {
         {children}
       </main>
 
-      {/* Navegación Móvil Inferior */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white sm:hidden">
+      {/* Navegación Móvil Inferior (elevada para no chocar con badges inferiores) */}
+      <nav className="fixed inset-x-3 bottom-12 z-30 rounded-2xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur sm:hidden">
         <div className="grid grid-cols-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;

@@ -7,7 +7,7 @@ import { ProductsManager } from "@/components/admin/ProductsManager";
 import type { Product } from "@/types/database";
 
 async function ProductsContent() {
-  const { store, latestAutoRate } = await getAdminStoreContext();
+  const { store, latestRates } = await getAdminStoreContext();
   const supabase = await createClient();
 
   const { data: products } = await supabase
@@ -16,7 +16,7 @@ async function ProductsContent() {
     .eq("store_id", store.id)
     .order("created_at", { ascending: false });
 
-  const resolvedRate = resolveStoreBcvRate(store, latestAutoRate);
+  const resolvedRate = resolveStoreBcvRate(store, latestRates);
 
   return (
     <AdminShell store={store}>

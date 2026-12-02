@@ -3,6 +3,7 @@ export type CurrencyDisplay = "usd" | "bs" | "both";
 export type StorePlan = "free" | "pro";
 export type HeaderStyle = "clean" | "tinted" | "gradient";
 export type CardStyle = "rounded" | "minimal" | "pill";
+export type RateSource = "bcv_usd" | "bcv_eur" | "usdt";
 export type ProductAttributes = Record<string, string | number | boolean>;
 
 export interface Store {
@@ -21,6 +22,8 @@ export interface Store {
   banner_text: string | null;
   plan: StorePlan;
   hide_branding: boolean;
+  rate_source: RateSource;
+  show_rate_badge: boolean;
   bcv_override_rate: number | null;
   bcv_override_active: boolean;
   created_at: string;

@@ -18,18 +18,19 @@ import {
   slugify,
   STORE_CATEGORIES,
 } from "@/lib/utils/store";
+import type { LatestRatesMap } from "@/lib/bcv";
 import type {
   CardStyle,
   CurrencyDisplay,
-  ExchangeRate,
   HeaderStyle,
   LayoutMode,
+  RateSource,
   Store,
 } from "@/types/database";
 
 interface StoreSettingsFormProps {
   initialStore: Store;
-  initialAutoRate: ExchangeRate | null;
+  initialRates: LatestRatesMap;
 }
 
 const COLOR_PRESETS = [
@@ -43,7 +44,7 @@ const COLOR_PRESETS = [
 
 export function StoreSettingsForm({
   initialStore,
-  initialAutoRate,
+  initialRates,
 }: StoreSettingsFormProps) {
   const router = useRouter();
   const [name, setName] = useState(initialStore.name);
@@ -65,7 +66,13 @@ export function StoreSettingsForm({
   const [bannerText, setBannerText] = useState(initialStore.banner_text ?? "");
   const [hideBranding, setHideBranding] = useState(initialStore.hide_branding);
 
-  const [autoRate, setAutoRate] = useState<ExchangeRate | null>(initialAutoRate);
+  const [rates, setRates] = useState<LatestRatesMap>(initialRates);
+  const [rateSource, setRateSource] = useState<RateSource>(
+    initialStore.rate_source ?? "bcv_usd"
+  );
+  const [showRateBadge, setShowRateBadge] = useState(
+    initialStore.show_rate_badge ?? true
+  );
   const [overrideActive, setOverrideActive] = useState(
     initialStore.bcv_override_active
   );
@@ -130,18 +137,18 @@ export function StoreSettingsForm({
     try {
       const res = await fetch("/api/admin/sync-bcv", { method: "POST" });
       const data = (await res.json()) as {
-        exchangeRate?: ExchangeRate;
+        rates?: LatestRatesMap;
         error?: string;
       };
 
-      if (!res.ok || !data.exchangeRate) {
+      if (!res.ok || !data.rates) {
         throw new Error(data.error || "Error al sincronizar");
       }
 
-      setAutoRate(data.exchangeRate);
+      setRates(data.rates);
       setFeedback({
         type: "ok",
-        text: `Tasa BCV actualizada a Bs. ${Number(data.exchangeRate.rate).toFixed(2)}.`,
+        text: "Tasas del día (Dólar BCV, Euro BCV y USDT) actualizadas correctamente.",
       });
       router.refresh();
     } catch (err) {
@@ -150,7 +157,7 @@ export function StoreSettingsForm({
         text:
           err instanceof Error
             ? err.message
-            : "No se pudo consultar la tasa BCV en este momento.",
+            : "No se pudieron consultar las tasas en este momento.",
       });
     } finally {
       setSyncingRate(false);
@@ -228,6 +235,8 @@ export function StoreSettingsForm({
           card_style: cardStyle,
           banner_text: bannerText.trim() || null,
           hide_branding: initialStore.plan === "pro" ? hideBranding : false,
+          rate_source: rateSource,
+          show_rate_badge: showRateBadge,
           bcv_override_active: overrideActive,
           bcv_override_rate: parsedOverride,
         })
@@ -242,10 +251,13 @@ export function StoreSettingsForm({
         text: "Configuración guardada correctamente.",
       });
       router.refresh();
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
       setFeedback({
         type: "error",
-        text: "No se pudieron guardar los cambios. Intenta de nuevo.",
+        text: msg
+          ? `No se pudieron guardar los cambios: ${msg}`
+          : "No se pudieron guardar los cambios. Intenta de nuevo.",
       });
     } finally {
       setSaving(false);
@@ -267,17 +279,15 @@ export function StoreSettingsForm({
         </div>
       )}
 
-      {/* Tasa BCV */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      {/* Conversión a Bolívares (Multi-tasa privada) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Tasa BCV del día</h2>
+            <h2 className="text-base font-bold text-slate-900">
+              Conversión a Bolívares (solo visible para ti)
+            </h2>
             <p className="text-xs text-slate-500">
-              {autoRate
-                ? `Última tasa automática: Bs. ${Number(autoRate.rate).toFixed(2)} (${new Date(
-                    autoRate.fetched_at
-                  ).toLocaleString("es-VE")})`
-                : "Aún no se ha sincronizado la tasa automática."}
+              Elige la referencia para calcular tus precios en Bs. En tu catálogo público nunca se muestra el nombre de la fuente.
             </p>
           </div>
           <button
@@ -287,18 +297,51 @@ export function StoreSettingsForm({
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${syncingRate ? "animate-spin" : ""}`} />
-            <span>{syncingRate ? "Sincronizando..." : "Sincronizar tasa ahora"}</span>
+            <span>{syncingRate ? "Sincronizando..." : "Sincronizar tasas"}</span>
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        {/* Selector de las 3 tasas automáticas */}
+        <div className={`grid gap-2.5 sm:grid-cols-3 ${overrideActive ? "opacity-50 pointer-events-none" : ""}`}>
+          {(
+            [
+              { id: "bcv_usd", label: "Dólar BCV", data: rates.bcv_usd },
+              { id: "bcv_eur", label: "Euro BCV", data: rates.bcv_eur },
+              { id: "usdt", label: "USDT", data: rates.usdt },
+            ] as const
+          ).map((item) => {
+            const active = rateSource === item.id && !overrideActive;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setRateSource(item.id)}
+                className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors ${
+                  active
+                    ? "border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700"
+                    : "border-slate-200 bg-white hover:bg-slate-50"
+                }`}
+              >
+                <span className="text-xs font-bold text-slate-900">{item.label}</span>
+                <span className="mt-1 text-base font-extrabold text-emerald-800 tabular-nums">
+                  {item.data
+                    ? `Bs. ${Number(item.data.rate).toFixed(2)}`
+                    : "Sin sincronizar"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tasa manual */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <label className="flex items-center justify-between gap-3 cursor-pointer">
             <div>
               <span className="block text-sm font-semibold text-slate-900">
-                Override manual de emergencia
+                Usar tasa manual personalizada
               </span>
               <span className="block text-xs text-slate-500">
-                Actívalo solo si necesitas fijar una tasa propia temporalmente.
+                Fija tú mismo el valor exacto en Bolívares por cada 1 USD.
               </span>
             </div>
             <input
@@ -310,12 +353,12 @@ export function StoreSettingsForm({
           </label>
 
           {overrideActive && (
-            <div className="mt-3">
+            <div>
               <label
                 htmlFor="overrideRate"
                 className="block text-xs font-medium text-slate-700"
               >
-                Tasa manual (Bs por 1 USD)
+                Tu tasa manual (Bs por 1 USD)
               </label>
               <input
                 id="overrideRate"
@@ -324,12 +367,30 @@ export function StoreSettingsForm({
                 min="0.01"
                 value={overrideRate}
                 onChange={(e) => setOverrideRate(e.target.value)}
-                placeholder="Ej. 52.40"
+                placeholder="Ej. 950.00"
                 className="mt-1 w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
               />
             </div>
           )}
         </div>
+
+        {/* Mostrar u ocultar la cifra de la tasa en el encabezado público */}
+        <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5 cursor-pointer">
+          <div>
+            <span className="block text-sm font-semibold text-slate-900">
+              Mostrar número de tasa en el encabezado del catálogo
+            </span>
+            <span className="block text-xs text-slate-500">
+              Si lo desactivas, tus clientes solo verán el precio final ya calculado en Bs.
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            checked={showRateBadge}
+            onChange={(e) => setShowRateBadge(e.target.checked)}
+            className="h-5 w-5 rounded accent-emerald-700"
+          />
+        </label>
       </section>
 
       {/* Identidad y Branding */}

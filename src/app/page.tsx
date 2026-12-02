@@ -15,9 +15,9 @@ import { BrandLogo } from "@/components/BrandLogo";
 const HIGHLIGHTS = [
   {
     icon: RefreshCw,
-    title: "Tasa BCV al día",
+    title: "Tasas al día automáticas",
     description:
-      "Publica en dólares y muestra el monto en Bolívares actualizado automáticamente cada mañana.",
+      "Trabaja con Dólar BCV, Euro BCV, USDT o tu propia tasa manual y muestra el monto en Bolívares al instante.",
   },
   {
     icon: MessageCircle,
@@ -156,7 +156,7 @@ export default function HomePage() {
                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
                             <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
                           </span>
-                          <span>Tasa BCV del día · En línea</span>
+                          <span>Precios al día · En línea</span>
                         </div>
                       </div>
                     </div>

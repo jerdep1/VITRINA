@@ -1,15 +1,47 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { ExchangeRate, Store } from "@/types/database";
+import type { ExchangeRate, RateSource, Store } from "@/types/database";
+
+export interface LatestRatesMap {
+  bcv_usd: ExchangeRate | null;
+  bcv_eur: ExchangeRate | null;
+  usdt: ExchangeRate | null;
+}
 
 export interface ResolvedRate {
   rate: number | null;
-  source: "manual" | "bcv_auto" | "none";
+  source: RateSource | "manual" | "none";
   updatedAt: string | null;
 }
 
+export function buildLatestRatesMap(rows: ExchangeRate[]): LatestRatesMap {
+  const map: LatestRatesMap = {
+    bcv_usd: null,
+    bcv_eur: null,
+    usdt: null,
+  };
+
+  for (const row of rows) {
+    if (
+      (row.source === "bcv_usd" || row.source === "bcv_auto") &&
+      !map.bcv_usd
+    ) {
+      map.bcv_usd = row;
+    } else if (row.source === "bcv_eur" && !map.bcv_eur) {
+      map.bcv_eur = row;
+    } else if (row.source === "usdt" && !map.usdt) {
+      map.usdt = row;
+    }
+  }
+
+  return map;
+}
+
 export function resolveStoreBcvRate(
-  store: Pick<Store, "bcv_override_active" | "bcv_override_rate">,
-  latestAutoRate: ExchangeRate | null
+  store: Pick<
+    Store,
+    "bcv_override_active" | "bcv_override_rate" | "rate_source"
+  >,
+  ratesMap: LatestRatesMap
 ): ResolvedRate {
   if (
     store.bcv_override_active &&
@@ -23,11 +55,14 @@ export function resolveStoreBcvRate(
     };
   }
 
-  if (latestAutoRate && Number(latestAutoRate.rate) > 0) {
+  const preferredSource: RateSource = store.rate_source ?? "bcv_usd";
+  const chosen = ratesMap[preferredSource] ?? ratesMap.bcv_usd;
+
+  if (chosen && Number(chosen.rate) > 0) {
     return {
-      rate: Number(latestAutoRate.rate),
-      source: "bcv_auto",
-      updatedAt: latestAutoRate.fetched_at,
+      rate: Number(chosen.rate),
+      source: preferredSource,
+      updatedAt: chosen.fetched_at,
     };
   }
 
@@ -53,10 +88,7 @@ export function formatUsd(usdPrice: number): string {
   });
 }
 
-/**
- * Consulta la tasa oficial del BCV desde API pública confiable con timeout corto.
- */
-export async function fetchOfficialBcvRate(): Promise<{
+async function fetchSingleDolarApiRate(url: string): Promise<{
   rate: number;
   effectiveDate: string;
 }> {
@@ -64,13 +96,13 @@ export async function fetchOfficialBcvRate(): Promise<{
   const timeout = setTimeout(() => controller.abort(), 6000);
 
   try {
-    const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", {
+    const res = await fetch(url, {
       signal: controller.signal,
       cache: "no-store",
     });
 
     if (!res.ok) {
-      throw new Error(`Error al consultar tasa BCV (HTTP ${res.status})`);
+      throw new Error(`HTTP ${res.status}`);
     }
 
     const data = (await res.json()) as {
@@ -80,7 +112,7 @@ export async function fetchOfficialBcvRate(): Promise<{
 
     const rate = Number(data.promedio);
     if (!Number.isFinite(rate) || rate <= 0) {
-      throw new Error("La respuesta de tasa BCV no contiene un valor válido.");
+      throw new Error("Valor de tasa inválido.");
     }
 
     const effectiveDate = data.fechaActualizacion
@@ -93,23 +125,52 @@ export async function fetchOfficialBcvRate(): Promise<{
   }
 }
 
-export async function syncBcvRateToDb(): Promise<ExchangeRate> {
-  const { rate, effectiveDate } = await fetchOfficialBcvRate();
-  const admin = createAdminClient();
+/**
+ * Sincroniza en paralelo las 3 referencias (Dólar BCV, Euro BCV y USDT) en la tabla exchange_rates.
+ */
+export async function syncBcvRateToDb(): Promise<LatestRatesMap> {
+  const endpoints: Array<{ source: RateSource; url: string }> = [
+    { source: "bcv_usd", url: "https://ve.dolarapi.com/v1/dolares/oficial" },
+    { source: "bcv_eur", url: "https://ve.dolarapi.com/v1/euros/oficial" },
+    { source: "usdt", url: "https://ve.dolarapi.com/v1/dolares/paralelo" },
+  ];
 
-  const { data, error } = await admin
-    .from("exchange_rates")
-    .insert({
-      source: "bcv_auto",
-      rate,
-      effective_date: effectiveDate,
+  const results = await Promise.allSettled(
+    endpoints.map(async (ep) => {
+      const fetched = await fetchSingleDolarApiRate(ep.url);
+      return {
+        source: ep.source,
+        rate: fetched.rate,
+        effective_date: fetched.effectiveDate,
+      };
     })
-    .select("*")
-    .single();
+  );
 
-  if (error || !data) {
-    throw new Error("No se pudo guardar la tasa BCV en la base de datos.");
+  const toInsert = results
+    .filter(
+      (
+        r
+      ): r is PromiseFulfilledResult<{
+        source: RateSource;
+        rate: number;
+        effective_date: string;
+      }> => r.status === "fulfilled"
+    )
+    .map((r) => r.value);
+
+  if (toInsert.length === 0) {
+    throw new Error("No se pudo consultar ninguna tasa en este momento.");
   }
 
-  return data as ExchangeRate;
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("exchange_rates")
+    .insert(toInsert)
+    .select("*");
+
+  if (error || !data) {
+    throw new Error("No se pudieron guardar las tasas en la base de datos.");
+  }
+
+  return buildLatestRatesMap(data as ExchangeRate[]);
 }

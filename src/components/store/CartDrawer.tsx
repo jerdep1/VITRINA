@@ -121,17 +121,17 @@ export function CartDrawer({
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 p-5 space-y-3 rounded-b-2xl">
+        <div className="border-t border-slate-200 bg-slate-50 px-5 pt-4 pb-14 sm:pb-5 space-y-3 rounded-b-2xl">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-slate-600">Total USD</span>
-            <span className="text-lg font-extrabold text-slate-900">
+            <span className="text-lg font-extrabold text-slate-900 tabular-nums">
               ${formatUsd(totalUsd)}
             </span>
           </div>
           {effectiveRate && (
             <div className="flex items-center justify-between text-xs text-slate-600">
-              <span>Total Bs (Tasa BCV {effectiveRate.toFixed(2)})</span>
-              <span className="font-bold text-slate-800">
+              <span>Total Bs (Tasa {effectiveRate.toFixed(2)})</span>
+              <span className="font-bold text-slate-800 tabular-nums">
                 Bs. {formatBs(totalUsd, effectiveRate)}
               </span>
             </div>

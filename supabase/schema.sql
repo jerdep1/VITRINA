@@ -31,6 +31,8 @@ create table if not exists public.stores (
   banner_text text,
   plan text not null default 'free' check (plan in ('free', 'pro')),
   hide_branding boolean not null default false,
+  rate_source text not null default 'bcv_usd' check (rate_source in ('bcv_usd', 'bcv_eur', 'usdt')),
+  show_rate_badge boolean not null default true,
   bcv_override_rate numeric(12, 4),
   bcv_override_active boolean not null default false,
   created_at timestamptz not null default now(),

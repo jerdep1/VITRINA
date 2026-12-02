@@ -13,11 +13,11 @@ export async function POST() {
   }
 
   try {
-    const saved = await syncBcvRateToDb();
-    return NextResponse.json({ ok: true, exchangeRate: saved });
+    const rates = await syncBcvRateToDb();
+    return NextResponse.json({ ok: true, rates });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "No se pudo actualizar la tasa BCV.";
+      err instanceof Error ? err.message : "No se pudieron actualizar las tasas.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

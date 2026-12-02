@@ -148,7 +148,7 @@ export async function generateDailyCatalogPdf({
   y += 4.5;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
-  doc.text("Precios en USD · Pago en Bs a la tasa BCV del día", titleX, y);
+  doc.text("Precios en USD · Pago en Bs a la tasa del día", titleX, y);
 
   if (store.banner_text?.trim()) {
     y += 4.5;

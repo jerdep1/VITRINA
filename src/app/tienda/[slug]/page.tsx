@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
-import { resolveStoreBcvRate } from "@/lib/bcv";
+import { buildLatestRatesMap, resolveStoreBcvRate } from "@/lib/bcv";
 import { StoreCatalog } from "@/components/store/StoreCatalog";
 import type { ExchangeRate, Product, Store } from "@/types/database";
 
@@ -38,7 +38,7 @@ export async function generateMetadata({
 
     return {
       title: `${store.name} — Catálogo Digital`,
-      description: `Consulta precios actualizados a tasa BCV en ${store.name} (${store.category}).`,
+      description: `Consulta el catálogo actualizado de ${store.name} (${store.category}).`,
     };
   } catch {
     return { title: `Catálogo — ${slug}` };
@@ -63,7 +63,7 @@ async function StoreCatalogLoader({
     notFound();
   }
 
-  const [{ data: products }, { data: latestAutoRate }] = await Promise.all([
+  const [{ data: products }, { data: rateRows }] = await Promise.all([
     supabase
       .from("products")
       .select("*")
@@ -75,15 +75,12 @@ async function StoreCatalogLoader({
       .from("exchange_rates")
       .select("*")
       .order("fetched_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .limit(20),
   ]);
 
   const typedStore = store as Store;
-  const resolved = resolveStoreBcvRate(
-    typedStore,
-    (latestAutoRate as ExchangeRate | null) ?? null
-  );
+  const ratesMap = buildLatestRatesMap((rateRows as ExchangeRate[]) ?? []);
+  const resolved = resolveStoreBcvRate(typedStore, ratesMap);
 
   return (
     <StoreCatalog

@@ -42,7 +42,7 @@ export function buildWhatsAppOrderUrl({
 
   if (effectiveRate) {
     lines.push(`*Total Bs:* Bs. ${formatBs(totalUsd, effectiveRate)}`);
-    lines.push(`_Tasa BCV aplicada: Bs. ${effectiveRate.toFixed(2)}_`);
+    lines.push(`_Tasa del día aplicada: Bs. ${effectiveRate.toFixed(2)}_`);
   }
 
   if (customerNote?.trim()) {

@@ -221,11 +221,12 @@ export function StoreCatalog({
 
   const isGradientHeader = headerStyle === "gradient";
   const isTintedHeader = headerStyle === "tinted";
+  const showRateBadge = store.show_rate_badge ?? true;
 
   return (
     <div
       className={`min-h-screen flex flex-col bg-slate-50 text-slate-900 ${
-        totalItems > 0 ? "pb-24" : ""
+        totalItems > 0 ? "pb-36" : "pb-14"
       }`}
       style={{ "--store-primary": store.primary_color } as React.CSSProperties}
     >
@@ -295,13 +296,13 @@ export function StoreCatalog({
                   }`}
                 >
                   {store.category}
-                  {effectiveRate && (
+                  {effectiveRate && showRateBadge && (
                     <span
                       className={`ml-1.5 font-semibold tabular-nums ${
                         isGradientHeader ? "text-white" : "text-slate-700"
                       }`}
                     >
-                      · Tasa BCV: Bs. {effectiveRate.toFixed(2)}
+                      · Tasa: Bs. {effectiveRate.toFixed(2)}
                     </span>
                   )}
                 </p>
@@ -448,9 +449,9 @@ export function StoreCatalog({
 
       {/* Contenido del catálogo */}
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5">
-        {rateUpdatedAt && (
+        {rateUpdatedAt && showRateBadge && (
           <p className="mb-3 text-[11px] text-slate-400">
-            Tasa BCV referencial actualizada el{" "}
+            Tasa referencial actualizada el{" "}
             {new Date(rateUpdatedAt).toLocaleDateString("es-VE")}
           </p>
         )}
@@ -682,10 +683,10 @@ export function StoreCatalog({
         )}
       </main>
 
-      {/* Barra flotante del carrito */}
+      {/* Barra flotante del carrito (elevada para no solapar badges inferiores en móvil) */}
       {totalItems > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur">
-          <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+        <div className="fixed inset-x-3 bottom-14 sm:bottom-16 z-40 mx-auto max-w-lg rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.16)] backdrop-blur">
+          <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-slate-500">
                 {totalItems} {totalItems === 1 ? "producto" : "productos"} en tu pedido
