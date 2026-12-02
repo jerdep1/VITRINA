@@ -9,7 +9,7 @@ import {
   Sparkles,
   Store,
 } from "lucide-react";
-import { BRAND_CONFIG } from "@/config/brand";
+import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
 import { BrandLogo } from "@/components/BrandLogo";
 
 const HIGHLIGHTS = [
@@ -265,15 +265,26 @@ export default function HomePage() {
                 </p>
                 <p className="flex items-center gap-2 text-xs text-slate-300">
                   <Check className="h-3.5 w-3.5 text-[#10B981]" />
-                  Sin pasarelas complicadas · Directo a tu WhatsApp
+                  Gratis hasta 20 productos · Productos ilimitados y sin marca en Plan Pro
                 </p>
               </div>
-              <Link
-                href="/registro"
-                className="rounded-xl bg-[#10B981] px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-[#059669] hover:text-white"
-              >
-                Comenzar gratis
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/registro"
+                  className="rounded-xl bg-[#10B981] px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-[#059669] hover:text-white"
+                >
+                  Comenzar gratis
+                </Link>
+                <a
+                  href={getProWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/20"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#10B981]" />
+                  <span>{BRAND_CONFIG.proCtaLabel}</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>

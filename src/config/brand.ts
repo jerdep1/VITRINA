@@ -6,4 +6,17 @@ export const BRAND_CONFIG = {
   defaultPrimaryColor: "#065F46",
   accentColor: "#10B981",
   freeProductLimit: 20,
+  salesWhatsApp: "584241201505",
+  proCtaLabel: "Hazte Pro por $10 al mes · Pago único",
 } as const;
+
+export function getProWhatsAppUrl(storeName?: string, storeSlug?: string): string {
+  const detail =
+    storeName && storeSlug
+      ? ` para mi tienda *${storeName}* (/tienda/${storeSlug})`
+      : "";
+  const message = `Hola, quiero activar el *Plan Pro de ${BRAND_CONFIG.name}* ($10 al mes, pago único)${detail}.`;
+  return `https://wa.me/${BRAND_CONFIG.salesWhatsApp}?text=${encodeURIComponent(
+    message
+  )}`;
+}

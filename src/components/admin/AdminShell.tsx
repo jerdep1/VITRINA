@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Crown,
   ExternalLink,
   LogOut,
+  MessageCircle,
   Package,
   Settings,
   Sparkles,
   Store as StoreIcon,
 } from "lucide-react";
+import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
 import { createClient } from "@/lib/supabase/client";
 import type { Store } from "@/types/database";
 
@@ -27,6 +30,7 @@ const NAV_ITEMS = [
 export function AdminShell({ store, children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const isPro = store.plan === "pro";
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -47,7 +51,17 @@ export function AdminShell({ store, children }: AdminShellProps) {
               <StoreIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900">{store.name}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-bold text-slate-900">
+                  {store.name}
+                </p>
+                {isPro && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                    <Crown className="h-3 w-3" />
+                    PRO
+                  </span>
+                )}
+              </div>
               <p className="truncate text-xs text-slate-500">/tienda/{store.slug}</p>
             </div>
           </div>
@@ -98,7 +112,32 @@ export function AdminShell({ store, children }: AdminShellProps) {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-4xl px-4 py-6 space-y-5">
+        {/* Banner CTA Plan Pro para tiendas en Plan Free */}
+        {!isPro && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F172A] px-4 py-3.5 text-white shadow-xs">
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold sm:text-sm">
+                ¿Quieres productos ilimitados y quitar el pie de marca?
+              </p>
+              <p className="text-[11px] text-slate-300">
+                Activa todas las funciones Pro de {BRAND_CONFIG.name} directamente por WhatsApp.
+              </p>
+            </div>
+            <a
+              href={getProWhatsAppUrl(store.name, store.slug)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-4 py-2.5 text-xs font-bold text-slate-950 transition-colors hover:bg-[#059669] hover:text-white sm:w-auto"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>{BRAND_CONFIG.proCtaLabel}</span>
+            </a>
+          </div>
+        )}
+
+        {children}
+      </main>
 
       {/* Navegación Móvil Inferior */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white sm:hidden">

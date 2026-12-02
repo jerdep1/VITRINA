@@ -65,10 +65,18 @@ async function SuperAdminContent() {
     );
   }
 
-  const emailByUserId = new Map<string, string>();
+  const userById = new Map<
+    string,
+    { email: string; fullName: string; phone: string }
+  >();
   const authUsers = authUsersData?.users ?? [];
   for (const u of authUsers) {
-    if (u.email) emailByUserId.set(u.id, u.email);
+    const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+    userById.set(u.id, {
+      email: u.email ?? "Sin correo",
+      fullName: typeof meta.full_name === "string" ? meta.full_name : "",
+      phone: typeof meta.phone === "string" ? meta.phone : "",
+    });
   }
 
   const countByStore = new Map<string, number>();
@@ -79,22 +87,30 @@ async function SuperAdminContent() {
   const storeOwnerIds = new Set<string>();
   const rows: SuperAdminStoreRow[] = ((stores as Store[]) ?? []).map((s) => {
     storeOwnerIds.add(s.owner_id);
+    const ownerInfo = userById.get(s.owner_id);
     return {
       ...s,
       plan: s.plan ?? "free",
       productCount: countByStore.get(s.id) ?? 0,
-      ownerEmail: emailByUserId.get(s.owner_id) ?? "Sin correo",
+      ownerEmail: ownerInfo?.email ?? "Sin correo",
+      ownerName: ownerInfo?.fullName || s.name,
+      ownerPhone: s.whatsapp_number || ownerInfo?.phone || "",
     };
   });
 
   const pendingUsers: PendingUserRow[] = authUsers
     .filter((u) => !storeOwnerIds.has(u.id))
-    .map((u) => ({
-      id: u.id,
-      email: u.email ?? "Sin correo",
-      createdAt: u.created_at,
-      confirmed: Boolean(u.email_confirmed_at),
-    }));
+    .map((u) => {
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      return {
+        id: u.id,
+        email: u.email ?? "Sin correo",
+        fullName: typeof meta.full_name === "string" ? meta.full_name : "",
+        phone: typeof meta.phone === "string" ? meta.phone : "",
+        createdAt: u.created_at,
+        confirmed: Boolean(u.email_confirmed_at),
+      };
+    });
 
   return (
     <SuperAdminDashboard

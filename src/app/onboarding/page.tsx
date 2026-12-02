@@ -45,6 +45,11 @@ export default function OnboardingPage() {
         return;
       }
 
+      const metaPhone = user.user_metadata?.phone;
+      if (typeof metaPhone === "string" && metaPhone) {
+        setWhatsapp(metaPhone);
+      }
+
       setCheckingExisting(false);
     }
 

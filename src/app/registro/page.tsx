@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { BrandLogo } from "@/components/BrandLogo";
+import { normalizeWhatsAppNumber } from "@/lib/utils/store";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -19,6 +22,17 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     setInfoMessage(null);
+
+    if (!fullName.trim()) {
+      setError("Ingresa tu nombre y apellido.");
+      return;
+    }
+
+    const cleanPhone = normalizeWhatsAppNumber(phone);
+    if (cleanPhone.length < 10) {
+      setError("Ingresa un número de teléfono o WhatsApp válido.");
+      return;
+    }
 
     if (password.length < 6) {
       setError("La contraseña debe tener al menos 6 caracteres.");
@@ -37,6 +51,12 @@ export default function RegisterPage() {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            phone: cleanPhone,
+          },
+        },
       });
 
       if (signUpError) {
@@ -62,10 +82,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 py-8">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-        <Link
-          href="/"
-          className="mb-6 flex items-center justify-center"
-        >
+        <Link href="/" className="mb-6 flex items-center justify-center">
           <BrandLogo size="lg" />
         </Link>
 
@@ -87,6 +104,38 @@ export default function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
+              Nombre y apellido
+            </label>
+            <input
+              id="fullName"
+              type="text"
+              required
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Ej. Carlos Pérez"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
+              Teléfono / WhatsApp
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              required
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="04121234567"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">
               Correo electrónico
@@ -127,7 +176,6 @@ export default function RegisterPage() {
               Confirmar contraseña
             </label>
             <input
-              id="confirmPassword"
               type="password"
               required
               autoComplete="new-password"

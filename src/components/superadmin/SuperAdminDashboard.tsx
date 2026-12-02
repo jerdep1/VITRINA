@@ -4,11 +4,14 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Crown,
+  Download,
   ExternalLink,
   Mail,
+  Phone,
   Search,
   ShieldCheck,
   Store as StoreIcon,
+  User,
   UserCheck,
 } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
@@ -17,11 +20,15 @@ import type { Store, StorePlan } from "@/types/database";
 export interface SuperAdminStoreRow extends Store {
   productCount: number;
   ownerEmail: string;
+  ownerName: string;
+  ownerPhone: string;
 }
 
 export interface PendingUserRow {
   id: string;
   email: string;
+  fullName: string;
+  phone: string;
   createdAt: string;
   confirmed: boolean;
 }
@@ -30,6 +37,11 @@ interface SuperAdminDashboardProps {
   initialStores: SuperAdminStoreRow[];
   pendingUsers: PendingUserRow[];
   adminEmail: string;
+}
+
+function escapeCsvField(val: string): string {
+  const clean = val.replace(/"/g, '""');
+  return `"${clean}"`;
 }
 
 export function SuperAdminDashboard({
@@ -56,13 +68,61 @@ export function SuperAdminDashboard({
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
+        s.ownerName.toLowerCase().includes(q) ||
         s.slug.toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q) ||
         s.ownerEmail.toLowerCase().includes(q) ||
-        s.whatsapp_number.includes(q)
+        s.ownerPhone.includes(q)
       );
     });
   }, [stores, query, planFilter]);
+
+  function handleExportCsv() {
+    const header = [
+      "Nombre",
+      "Comercio",
+      "Correo",
+      "Telefono",
+      "Rubro",
+      "Plan",
+      "Fecha",
+    ].join(",");
+
+    const storeLines = stores.map((s) =>
+      [
+        escapeCsvField(s.ownerName),
+        escapeCsvField(s.name),
+        escapeCsvField(s.ownerEmail),
+        escapeCsvField(s.ownerPhone ? `+${s.ownerPhone}` : ""),
+        escapeCsvField(s.category),
+        escapeCsvField(s.plan.toUpperCase()),
+        escapeCsvField(new Date(s.created_at).toLocaleDateString("es-VE")),
+      ].join(",")
+    );
+
+    const pendingLines = pendingUsers.map((u) =>
+      [
+        escapeCsvField(u.fullName || "Sin nombre"),
+        escapeCsvField("Sin tienda aún"),
+        escapeCsvField(u.email),
+        escapeCsvField(u.phone ? `+${u.phone}` : ""),
+        escapeCsvField("-"),
+        escapeCsvField("PENDIENTE"),
+        escapeCsvField(new Date(u.createdAt).toLocaleDateString("es-VE")),
+      ].join(",")
+    );
+
+    const csvContent = "\uFEFF" + [header, ...storeLines, ...pendingLines].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `contactos-${BRAND_CONFIG.name.toLowerCase()}-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function updateStore(
     storeId: string,
@@ -100,7 +160,7 @@ export function SuperAdminDashboard({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
               <ShieldCheck className="h-5 w-5" />
@@ -113,12 +173,23 @@ export function SuperAdminDashboard({
             </div>
           </div>
 
-          <Link
-            href="/admin"
-            className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Ir a mi tienda
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#059669] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Exportar CSV (Email Marketing)</span>
+            </button>
+
+            <Link
+              href="/admin"
+              className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Ir a mi tienda
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -159,7 +230,7 @@ export function SuperAdminDashboard({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por correo, comercio, slug, rubro o WhatsApp..."
+              placeholder="Buscar por nombre, correo, teléfono, comercio o slug..."
               className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-slate-500 focus:outline-none"
             />
           </div>
@@ -205,7 +276,7 @@ export function SuperAdminDashboard({
                   key={store.id}
                   className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
                 >
-                  <div className="min-w-0 space-y-1">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-slate-900">
                         {store.name}
@@ -223,21 +294,41 @@ export function SuperAdminDashboard({
                       <Link
                         href={`/tienda/${store.slug}`}
                         target="_blank"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
                       >
                         <span>/tienda/{store.slug}</span>
                         <ExternalLink className="h-3 w-3" />
                       </Link>
                     </div>
 
-                    <p className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                      <Mail className="h-3.5 w-3.5 text-slate-400" />
-                      <span>{store.ownerEmail}</span>
-                    </p>
+                    {/* Datos de contacto para marketing */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700">
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <User className="h-3.5 w-3.5 text-slate-400" />
+                        {store.ownerName}
+                      </span>
+                      <a
+                        href={`mailto:${store.ownerEmail}`}
+                        className="inline-flex items-center gap-1 font-medium hover:text-emerald-700 hover:underline"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-slate-400" />
+                        {store.ownerEmail}
+                      </a>
+                      {store.ownerPhone && (
+                        <a
+                          href={`https://wa.me/${store.ownerPhone.replace(/\D/g, "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
+                        >
+                          <Phone className="h-3.5 w-3.5" />
+                          +{store.ownerPhone}
+                        </a>
+                      )}
+                    </div>
 
                     <p className="text-xs text-slate-500">
-                      {store.category} · WhatsApp: +{store.whatsapp_number} ·
-                      Productos:{" "}
+                      {store.category} · Productos:{" "}
                       <span className="font-semibold text-slate-700">
                         {store.productCount}
                         {!isPro && ` / ${BRAND_CONFIG.freeProductLimit}`}
@@ -258,7 +349,7 @@ export function SuperAdminDashboard({
                       }
                       className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
                         store.hide_branding
-                          ? "border-teal-700 bg-teal-50 text-teal-800"
+                          ? "border-emerald-700 bg-emerald-50 text-emerald-800"
                           : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                       }`}
                     >
@@ -310,7 +401,24 @@ export function SuperAdminDashboard({
                   key={u.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                 >
-                  <span className="font-medium text-slate-800">{u.email}</span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {u.fullName && (
+                      <span className="font-semibold text-slate-900">
+                        {u.fullName}
+                      </span>
+                    )}
+                    <span className="font-medium text-slate-700">{u.email}</span>
+                    {u.phone && (
+                      <a
+                        href={`https://wa.me/${u.phone.replace(/\D/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-emerald-700 hover:underline"
+                      >
+                        +{u.phone}
+                      </a>
+                    )}
+                  </div>
                   <div className="flex items-center gap-2 text-slate-500">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
