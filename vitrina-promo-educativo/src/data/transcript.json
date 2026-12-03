@@ -1,0 +1,593 @@
+{
+  "language": "es",
+  "duration": 41.959,
+  "phrases": [
+    {
+      "text": "Si tienes un emprendimiento y sigues mandando fotos sueltas una por una cada vez que te preguntan,",
+      "start": 0.0,
+      "end": 6.32
+    },
+    {
+      "text": "estás trabajando el doble.",
+      "start": 6.64,
+      "end": 8.4
+    },
+    {
+      "text": "El cliente de hoy decide en segundos.",
+      "start": 8.62,
+      "end": 10.8
+    },
+    {
+      "text": "Si no encuentra rápido lo que busca, simplemente pasa de largo.",
+      "start": 11.36,
+      "end": 15.54
+    },
+    {
+      "text": "Por eso las marcas organizadas muestran todo en una vitrina digital.",
+      "start": 16.24,
+      "end": 20.26
+    },
+    {
+      "text": "Un solo espacio limpio donde la gente ve tus productos por categoría,",
+      "start": 20.82,
+      "end": 24.98
+    },
+    {
+      "text": "busca por nombre o talla en segundos y elige todo sin enredos.",
+      "start": 25.34,
+      "end": 29.5
+    },
+    {
+      "text": "Tu negocio se ve mucho más profesional con tu logo y tus colores",
+      "start": 29.5,
+      "end": 33.98
+    },
+    {
+      "text": "y tú ahorras horas de respuestas repetidas todos los días.",
+      "start": 33.98,
+      "end": 38.2
+    },
+    {
+      "text": "Guarda este video si quieres ordenar tu catálogo este año.",
+      "start": 38.76,
+      "end": 41.6
+    }
+  ],
+  "words": [
+    {
+      "word": "Si",
+      "start": 0.0,
+      "end": 0.34
+    },
+    {
+      "word": "tienes",
+      "start": 0.34,
+      "end": 0.64
+    },
+    {
+      "word": "un",
+      "start": 0.64,
+      "end": 0.94
+    },
+    {
+      "word": "emprendimiento",
+      "start": 0.94,
+      "end": 1.72
+    },
+    {
+      "word": "y",
+      "start": 1.72,
+      "end": 2.06
+    },
+    {
+      "word": "sigues",
+      "start": 2.06,
+      "end": 2.38
+    },
+    {
+      "word": "mandando",
+      "start": 2.38,
+      "end": 2.84
+    },
+    {
+      "word": "fotos",
+      "start": 2.84,
+      "end": 3.22
+    },
+    {
+      "word": "sueltas",
+      "start": 3.22,
+      "end": 3.86
+    },
+    {
+      "word": "una",
+      "start": 3.86,
+      "end": 4.14
+    },
+    {
+      "word": "por",
+      "start": 4.14,
+      "end": 4.4
+    },
+    {
+      "word": "una",
+      "start": 4.4,
+      "end": 4.64
+    },
+    {
+      "word": "cada",
+      "start": 4.64,
+      "end": 4.96
+    },
+    {
+      "word": "vez",
+      "start": 4.96,
+      "end": 5.14
+    },
+    {
+      "word": "que",
+      "start": 5.14,
+      "end": 5.28
+    },
+    {
+      "word": "te",
+      "start": 5.28,
+      "end": 5.64
+    },
+    {
+      "word": "preguntan,",
+      "start": 5.64,
+      "end": 6.32
+    },
+    {
+      "word": "estás",
+      "start": 6.64,
+      "end": 6.88
+    },
+    {
+      "word": "trabajando",
+      "start": 6.88,
+      "end": 7.46
+    },
+    {
+      "word": "el",
+      "start": 7.46,
+      "end": 7.72
+    },
+    {
+      "word": "doble.",
+      "start": 7.72,
+      "end": 8.4
+    },
+    {
+      "word": "El",
+      "start": 8.62,
+      "end": 8.82
+    },
+    {
+      "word": "cliente",
+      "start": 8.82,
+      "end": 9.18
+    },
+    {
+      "word": "de",
+      "start": 9.18,
+      "end": 9.34
+    },
+    {
+      "word": "hoy",
+      "start": 9.34,
+      "end": 9.46
+    },
+    {
+      "word": "decide",
+      "start": 9.46,
+      "end": 9.86
+    },
+    {
+      "word": "en",
+      "start": 9.86,
+      "end": 10.32
+    },
+    {
+      "word": "segundos.",
+      "start": 10.32,
+      "end": 10.8
+    },
+    {
+      "word": "Si",
+      "start": 11.36,
+      "end": 11.56
+    },
+    {
+      "word": "no",
+      "start": 11.56,
+      "end": 11.78
+    },
+    {
+      "word": "encuentra",
+      "start": 11.78,
+      "end": 12.18
+    },
+    {
+      "word": "rápido",
+      "start": 12.18,
+      "end": 12.64
+    },
+    {
+      "word": "lo",
+      "start": 12.64,
+      "end": 12.86
+    },
+    {
+      "word": "que",
+      "start": 12.86,
+      "end": 13.02
+    },
+    {
+      "word": "busca,",
+      "start": 13.02,
+      "end": 13.34
+    },
+    {
+      "word": "simplemente",
+      "start": 13.92,
+      "end": 14.5
+    },
+    {
+      "word": "pasa",
+      "start": 14.5,
+      "end": 14.94
+    },
+    {
+      "word": "de",
+      "start": 14.94,
+      "end": 15.2
+    },
+    {
+      "word": "largo.",
+      "start": 15.2,
+      "end": 15.54
+    },
+    {
+      "word": "Por",
+      "start": 16.24,
+      "end": 16.42
+    },
+    {
+      "word": "eso",
+      "start": 16.42,
+      "end": 16.58
+    },
+    {
+      "word": "las",
+      "start": 16.58,
+      "end": 16.8
+    },
+    {
+      "word": "marcas",
+      "start": 16.8,
+      "end": 17.2
+    },
+    {
+      "word": "organizadas",
+      "start": 17.2,
+      "end": 18.06
+    },
+    {
+      "word": "muestran",
+      "start": 18.06,
+      "end": 18.56
+    },
+    {
+      "word": "todo",
+      "start": 18.56,
+      "end": 18.84
+    },
+    {
+      "word": "en",
+      "start": 18.84,
+      "end": 19.02
+    },
+    {
+      "word": "una",
+      "start": 19.02,
+      "end": 19.26
+    },
+    {
+      "word": "vitrina",
+      "start": 19.26,
+      "end": 19.68
+    },
+    {
+      "word": "digital.",
+      "start": 19.68,
+      "end": 20.26
+    },
+    {
+      "word": "Un",
+      "start": 20.82,
+      "end": 21.08
+    },
+    {
+      "word": "solo",
+      "start": 21.08,
+      "end": 21.32
+    },
+    {
+      "word": "espacio",
+      "start": 21.32,
+      "end": 21.78
+    },
+    {
+      "word": "limpio",
+      "start": 21.78,
+      "end": 22.22
+    },
+    {
+      "word": "donde",
+      "start": 22.22,
+      "end": 22.42
+    },
+    {
+      "word": "la",
+      "start": 22.42,
+      "end": 22.66
+    },
+    {
+      "word": "gente",
+      "start": 22.66,
+      "end": 22.86
+    },
+    {
+      "word": "ve",
+      "start": 22.86,
+      "end": 23.02
+    },
+    {
+      "word": "tus",
+      "start": 23.02,
+      "end": 23.26
+    },
+    {
+      "word": "productos",
+      "start": 23.26,
+      "end": 23.74
+    },
+    {
+      "word": "por",
+      "start": 23.74,
+      "end": 24.06
+    },
+    {
+      "word": "categoría,",
+      "start": 24.06,
+      "end": 24.98
+    },
+    {
+      "word": "busca",
+      "start": 25.34,
+      "end": 25.36
+    },
+    {
+      "word": "por",
+      "start": 25.36,
+      "end": 25.74
+    },
+    {
+      "word": "nombre",
+      "start": 25.74,
+      "end": 26.08
+    },
+    {
+      "word": "o",
+      "start": 26.08,
+      "end": 26.38
+    },
+    {
+      "word": "talla",
+      "start": 26.38,
+      "end": 26.72
+    },
+    {
+      "word": "en",
+      "start": 26.72,
+      "end": 26.98
+    },
+    {
+      "word": "segundos",
+      "start": 26.98,
+      "end": 27.44
+    },
+    {
+      "word": "y",
+      "start": 27.44,
+      "end": 27.9
+    },
+    {
+      "word": "elige",
+      "start": 27.9,
+      "end": 28.26
+    },
+    {
+      "word": "todo",
+      "start": 28.26,
+      "end": 28.56
+    },
+    {
+      "word": "sin",
+      "start": 28.56,
+      "end": 28.82
+    },
+    {
+      "word": "enredos.",
+      "start": 28.82,
+      "end": 29.5
+    },
+    {
+      "word": "Tu",
+      "start": 29.5,
+      "end": 30.48
+    },
+    {
+      "word": "negocio",
+      "start": 30.48,
+      "end": 30.94
+    },
+    {
+      "word": "se",
+      "start": 30.94,
+      "end": 31.12
+    },
+    {
+      "word": "ve",
+      "start": 31.12,
+      "end": 31.28
+    },
+    {
+      "word": "mucho",
+      "start": 31.28,
+      "end": 31.62
+    },
+    {
+      "word": "más",
+      "start": 31.62,
+      "end": 31.94
+    },
+    {
+      "word": "profesional",
+      "start": 31.94,
+      "end": 32.46
+    },
+    {
+      "word": "con",
+      "start": 32.46,
+      "end": 32.76
+    },
+    {
+      "word": "tu",
+      "start": 32.76,
+      "end": 32.88
+    },
+    {
+      "word": "logo",
+      "start": 32.88,
+      "end": 33.14
+    },
+    {
+      "word": "y",
+      "start": 33.14,
+      "end": 33.32
+    },
+    {
+      "word": "tus",
+      "start": 33.32,
+      "end": 33.5
+    },
+    {
+      "word": "colores",
+      "start": 33.5,
+      "end": 33.98
+    },
+    {
+      "word": "y",
+      "start": 33.98,
+      "end": 34.56
+    },
+    {
+      "word": "tú",
+      "start": 34.56,
+      "end": 34.78
+    },
+    {
+      "word": "ahorras",
+      "start": 34.78,
+      "end": 35.24
+    },
+    {
+      "word": "horas",
+      "start": 35.24,
+      "end": 35.52
+    },
+    {
+      "word": "de",
+      "start": 35.52,
+      "end": 35.86
+    },
+    {
+      "word": "respuestas",
+      "start": 35.86,
+      "end": 36.36
+    },
+    {
+      "word": "repetidas",
+      "start": 36.36,
+      "end": 37.14
+    },
+    {
+      "word": "todos",
+      "start": 37.14,
+      "end": 37.54
+    },
+    {
+      "word": "los",
+      "start": 37.54,
+      "end": 37.78
+    },
+    {
+      "word": "días.",
+      "start": 37.78,
+      "end": 38.2
+    },
+    {
+      "word": "Guarda",
+      "start": 38.76,
+      "end": 39.14
+    },
+    {
+      "word": "este",
+      "start": 39.14,
+      "end": 39.28
+    },
+    {
+      "word": "video",
+      "start": 39.28,
+      "end": 39.62
+    },
+    {
+      "word": "si",
+      "start": 39.62,
+      "end": 39.8
+    },
+    {
+      "word": "quieres",
+      "start": 39.8,
+      "end": 40.04
+    },
+    {
+      "word": "ordenar",
+      "start": 40.04,
+      "end": 40.52
+    },
+    {
+      "word": "tu",
+      "start": 40.52,
+      "end": 40.64
+    },
+    {
+      "word": "catálogo",
+      "start": 40.64,
+      "end": 41.08
+    },
+    {
+      "word": "este",
+      "start": 41.08,
+      "end": 41.4
+    },
+    {
+      "word": "año.",
+      "start": 41.4,
+      "end": 41.6
+    }
+  ]
+}
