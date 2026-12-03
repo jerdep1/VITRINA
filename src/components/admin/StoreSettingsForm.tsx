@@ -73,6 +73,11 @@ export function StoreSettingsForm({
   const [showRateBadge, setShowRateBadge] = useState(
     initialStore.show_rate_badge ?? true
   );
+  const [fxDiscountPercent, setFxDiscountPercent] = useState(
+    initialStore.fx_discount_percent
+      ? String(initialStore.fx_discount_percent)
+      : ""
+  );
   const [overrideActive, setOverrideActive] = useState(
     initialStore.bcv_override_active
   );
@@ -189,6 +194,18 @@ export function StoreSettingsForm({
       return;
     }
 
+    const parsedFxDiscount = fxDiscountPercent.trim()
+      ? Math.min(90, Math.max(0, Number(fxDiscountPercent)))
+      : 0;
+    if (!Number.isFinite(parsedFxDiscount)) {
+      setFeedback({
+        type: "error",
+        text: "Ingresa un porcentaje de descuento en divisas válido.",
+      });
+      setSaving(false);
+      return;
+    }
+
     const parsedOverride = overrideRate ? Number(overrideRate) : null;
     if (overrideActive && (!parsedOverride || parsedOverride <= 0)) {
       setFeedback({
@@ -237,6 +254,7 @@ export function StoreSettingsForm({
           hide_branding: initialStore.plan === "pro" ? hideBranding : false,
           rate_source: rateSource,
           show_rate_badge: showRateBadge,
+          fx_discount_percent: parsedFxDiscount,
           bcv_override_active: overrideActive,
           bcv_override_rate: parsedOverride,
         })
@@ -391,6 +409,37 @@ export function StoreSettingsForm({
             className="h-5 w-5 rounded accent-emerald-700"
           />
         </label>
+
+        {/* Descuento por pago en divisas */}
+        <div className="rounded-xl border border-slate-200 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <label
+                htmlFor="fxDiscount"
+                className="block text-sm font-semibold text-slate-900"
+              >
+                Descuento por pago en divisas (%) — opcional
+              </label>
+              <span className="block text-xs text-slate-500">
+                Se aplica automáticamente en el carrito si el comprador elige Efectivo USD, Zelle o USDT.
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                id="fxDiscount"
+                type="number"
+                step="1"
+                min="0"
+                max="90"
+                value={fxDiscountPercent}
+                onChange={(e) => setFxDiscountPercent(e.target.value)}
+                placeholder="0"
+                className="w-20 rounded-xl border border-slate-300 bg-white px-3 py-2 text-right text-sm font-bold tabular-nums focus:border-emerald-600 focus:outline-none"
+              />
+              <span className="text-sm font-semibold text-slate-500">%</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Identidad y Branding */}

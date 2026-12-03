@@ -24,6 +24,7 @@ export interface Store {
   hide_branding: boolean;
   rate_source: RateSource;
   show_rate_badge: boolean;
+  fx_discount_percent: number;
   bcv_override_rate: number | null;
   bcv_override_active: boolean;
   created_at: string;
@@ -36,6 +37,8 @@ export interface Product {
   name: string;
   description: string | null;
   price_usd: number;
+  wholesale_price_usd: number | null;
+  wholesale_min_qty: number | null;
   category: string;
   sku: string | null;
   image_url: string | null;

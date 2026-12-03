@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Check,
   Edit3,
+  LayoutList,
   Package,
   Plus,
   Search,
   Sparkles,
   Trash2,
+  Zap,
 } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +27,59 @@ interface ProductsManagerProps {
   effectiveRate: number | null;
 }
 
+function QuickPriceInput({
+  product,
+  onCommitPrice,
+}: {
+  product: Product;
+  onCommitPrice: (product: Product, nextPrice: number) => Promise<void>;
+}) {
+  const [draft, setDraft] = useState(() => String(product.price_usd));
+  const [savedTick, setSavedTick] = useState(false);
+
+  async function commit() {
+    const parsed = Math.round(Number(draft) * 100) / 100;
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setDraft(String(product.price_usd));
+      return;
+    }
+    if (parsed === Number(product.price_usd)) return;
+
+    await onCommitPrice(product, parsed);
+    setSavedTick(true);
+    setTimeout(() => setSavedTick(false), 1200);
+  }
+
+  return (
+    <div className="relative flex items-center">
+      <span className="pointer-events-none absolute left-2.5 text-xs font-semibold text-slate-400">
+        $
+      </span>
+      <input
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        min="0"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.currentTarget.blur();
+          }
+        }}
+        aria-label={`Precio de ${product.name}`}
+        className="w-24 rounded-xl border border-slate-300 bg-slate-50 py-1.5 pl-6 pr-2 text-right text-sm font-bold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none"
+      />
+      {savedTick && (
+        <span className="ml-1 text-emerald-600" title="Guardado">
+          <Check className="h-3.5 w-3.5" />
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function ProductsManager({
   storeId,
   storePlan,
@@ -32,6 +88,7 @@ export function ProductsManager({
 }: ProductsManagerProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [query, setQuery] = useState("");
+  const [quickMode, setQuickMode] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -61,6 +118,29 @@ export function ProductsManager({
       setProducts((prev) =>
         prev.map((p) =>
           p.id === product.id ? { ...p, is_available: !nextValue } : p
+        )
+      );
+    }
+  }
+
+  async function commitQuickPrice(product: Product, nextPrice: number) {
+    const prevPrice = product.price_usd;
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.id === product.id ? { ...p, price_usd: nextPrice } : p
+      )
+    );
+
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("products")
+      .update({ price_usd: nextPrice })
+      .eq("id", product.id);
+
+    if (error) {
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === product.id ? { ...p, price_usd: prevPrice } : p
         )
       );
     }
@@ -119,11 +199,35 @@ export function ProductsManager({
             </span>
           </div>
           <p className="text-xs text-slate-500">
-            Toca el estado para marcar Disponible o Agotado en 1 toque.
+            {quickMode
+              ? "Edición relámpago activa: cambia el precio y se guarda solo al salir del campo."
+              : "Toca el estado para marcar Disponible o Agotado en 1 toque."}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setQuickMode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              quickMode
+                ? "border-amber-400 bg-amber-50 text-amber-900"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            {quickMode ? (
+              <>
+                <LayoutList className="h-3.5 w-3.5" />
+                <span>Vista completa</span>
+              </>
+            ) : (
+              <>
+                <Zap className="h-3.5 w-3.5 text-amber-500" />
+                <span>Edición relámpago</span>
+              </>
+            )}
+          </button>
+
           <Link
             href="/admin/importar"
             className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-700 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
@@ -149,8 +253,9 @@ export function ProductsManager({
 
       {isFreeLimitReached && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-          Alcanzaste el límite de <strong>{BRAND_CONFIG.freeProductLimit} productos</strong> del
-          Plan Free. Pasa a <strong>Plan Pro</strong> para publicar productos ilimitados.
+          Alcanzaste el límite de{" "}
+          <strong>{BRAND_CONFIG.freeProductLimit} productos</strong> del Plan Free.
+          Pasa a <strong>Plan Pro</strong> para publicar productos ilimitados.
         </div>
       )}
 
@@ -181,10 +286,57 @@ export function ProductsManager({
             </p>
           )}
         </div>
+      ) : quickMode ? (
+        /* MODO EDICIÓN RELÁMPAGO (1 fila: nombre + precio auto-save + switch) */
+        <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          {filtered.map((product) => (
+            <div
+              key={`${product.id}-${product.price_usd}`}
+              className="flex items-center justify-between gap-2.5 px-3.5 py-2.5"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  {product.name}
+                </p>
+                {product.sku && (
+                  <p className="truncate text-[10px] font-mono text-slate-400">
+                    {product.sku}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <QuickPriceInput
+                  product={product}
+                  onCommitPrice={commitQuickPrice}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => toggleAvailability(product)}
+                  className={`w-22 rounded-full py-1.5 text-center text-[11px] font-bold transition-colors ${
+                    product.is_available
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-slate-100 text-slate-500 border border-slate-200"
+                  }`}
+                >
+                  {product.is_available ? "Disponible" : "Agotado"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
+        /* VISTA COMPLETA */
         <div className="space-y-2">
           {filtered.map((product) => {
             const attrEntries = Object.entries(product.attributes ?? {});
+            const hasWholesale =
+              product.wholesale_price_usd !== null &&
+              product.wholesale_price_usd !== undefined &&
+              product.wholesale_min_qty !== null &&
+              product.wholesale_min_qty !== undefined;
+
             return (
               <div
                 key={product.id}
@@ -222,11 +374,17 @@ export function ProductsManager({
                           .map(([k, v]) => `${k}: ${v}`)
                           .join(" · ")}`}
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                    <p className="mt-0.5 text-xs font-semibold text-slate-900 tabular-nums">
                       ${formatUsd(Number(product.price_usd))}
                       {effectiveRate && (
                         <span className="ml-2 font-normal text-slate-500">
                           Bs. {formatBs(Number(product.price_usd), effectiveRate)}
+                        </span>
+                      )}
+                      {hasWholesale && (
+                        <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                          Mayor (≥{product.wholesale_min_qty}): $
+                          {formatUsd(Number(product.wholesale_price_usd))}
                         </span>
                       )}
                     </p>

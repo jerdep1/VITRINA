@@ -15,7 +15,10 @@ import { BRAND_CONFIG } from "@/config/brand";
 import { formatBs, formatUsd } from "@/lib/bcv";
 import { matchesProductQuery } from "@/lib/utils/search";
 import { generateDailyCatalogPdf } from "@/lib/utils/pdf";
-import type { CartItem } from "@/lib/utils/whatsapp";
+import {
+  getEffectiveUnitPrice,
+  type CartItem,
+} from "@/lib/utils/whatsapp";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import type {
   CardStyle,
@@ -186,10 +189,10 @@ export function StoreCatalog({
   }, [cartMap, products]);
 
   const totalItems = cartItems.reduce((acc, i) => acc + i.quantity, 0);
-  const totalUsd = cartItems.reduce(
-    (acc, i) => acc + Number(i.product.price_usd) * i.quantity,
-    0
-  );
+  const totalUsd = cartItems.reduce((acc, i) => {
+    const { unitPrice } = getEffectiveUnitPrice(i.product, i.quantity);
+    return acc + unitPrice * i.quantity;
+  }, 0);
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -379,16 +382,31 @@ export function StoreCatalog({
             </div>
           </div>
 
-          {store.banner_text && (
-            <p
-              className={`rounded-xl px-3 py-1.5 text-xs font-medium ${
-                isGradientHeader
-                  ? "bg-white/15 text-white"
-                  : "bg-slate-100/90 text-slate-700"
-              }`}
-            >
-              {store.banner_text}
-            </p>
+          {(store.banner_text || Number(store.fx_discount_percent ?? 0) > 0) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {Number(store.fx_discount_percent ?? 0) > 0 && (
+                <span
+                  className={`inline-flex items-center rounded-xl px-2.5 py-1 text-xs font-bold ${
+                    isGradientHeader
+                      ? "bg-white text-slate-900"
+                      : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                  }`}
+                >
+                  -{Number(store.fx_discount_percent)}% pagando en divisas
+                </span>
+              )}
+              {store.banner_text && (
+                <p
+                  className={`rounded-xl px-3 py-1 text-xs font-medium ${
+                    isGradientHeader
+                      ? "bg-white/15 text-white"
+                      : "bg-slate-100/90 text-slate-700"
+                  }`}
+                >
+                  {store.banner_text}
+                </p>
+              )}
+            </div>
           )}
 
           {/* Buscador instantáneo */}
@@ -527,12 +545,23 @@ export function StoreCatalog({
                   </div>
 
                   <div className="px-3.5 pb-3.5 space-y-2.5">
-                    <PriceBlock
-                      priceUsd={Number(product.price_usd)}
-                      rate={effectiveRate}
-                      currencyDisplay={currencyDisplay}
-                      primaryColor={store.primary_color}
-                    />
+                    <div>
+                      <PriceBlock
+                        priceUsd={Number(product.price_usd)}
+                        rate={effectiveRate}
+                        currencyDisplay={currencyDisplay}
+                        primaryColor={store.primary_color}
+                      />
+                      {product.wholesale_price_usd !== null &&
+                        product.wholesale_price_usd !== undefined &&
+                        product.wholesale_min_qty !== null &&
+                        product.wholesale_min_qty !== undefined && (
+                          <p className="mt-1 inline-block rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 tabular-nums">
+                            Mayor (≥{product.wholesale_min_qty}): $
+                            {formatUsd(Number(product.wholesale_price_usd))}
+                          </p>
+                        )}
+                    </div>
 
                     {product.is_available &&
                       (qty === 0 ? (
@@ -621,6 +650,16 @@ export function StoreCatalog({
                             .map(([k, v]) => `${k}: ${v}`)
                             .join(" · ")}`}
                       </p>
+
+                      {product.wholesale_price_usd !== null &&
+                        product.wholesale_price_usd !== undefined &&
+                        product.wholesale_min_qty !== null &&
+                        product.wholesale_min_qty !== undefined && (
+                          <p className="mt-1 inline-block rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 tabular-nums">
+                            Mayor (≥{product.wholesale_min_qty} uds): $
+                            {formatUsd(Number(product.wholesale_price_usd))}
+                          </p>
+                        )}
 
                       {product.description && (
                         <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">

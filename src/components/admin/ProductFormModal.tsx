@@ -34,6 +34,15 @@ export function ProductFormModal({
   const [priceUsd, setPriceUsd] = useState(
     product ? String(product.price_usd) : ""
   );
+  const [wholesalePriceUsd, setWholesalePriceUsd] = useState(
+    product?.wholesale_price_usd !== null &&
+      product?.wholesale_price_usd !== undefined
+      ? String(product.wholesale_price_usd)
+      : ""
+  );
+  const [wholesaleMinQty, setWholesaleMinQty] = useState(
+    product?.wholesale_min_qty ? String(product.wholesale_min_qty) : ""
+  );
   const [category, setCategory] = useState(product?.category ?? "General");
   const [sku, setSku] = useState(product?.sku ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
@@ -110,6 +119,37 @@ export function ProductFormModal({
       return;
     }
 
+    const parsedWholesalePrice = wholesalePriceUsd.trim()
+      ? Number(wholesalePriceUsd)
+      : null;
+    const parsedWholesaleQty = wholesaleMinQty.trim()
+      ? Math.floor(Number(wholesaleMinQty))
+      : null;
+
+    if (
+      (parsedWholesalePrice !== null && parsedWholesaleQty === null) ||
+      (parsedWholesalePrice === null && parsedWholesaleQty !== null)
+    ) {
+      setError(
+        "Para activar precio al mayor debes completar tanto el precio como la cantidad mínima."
+      );
+      return;
+    }
+    if (
+      parsedWholesalePrice !== null &&
+      (!Number.isFinite(parsedWholesalePrice) || parsedWholesalePrice < 0)
+    ) {
+      setError("Ingresa un precio al mayor válido.");
+      return;
+    }
+    if (
+      parsedWholesaleQty !== null &&
+      (!Number.isFinite(parsedWholesaleQty) || parsedWholesaleQty < 2)
+    ) {
+      setError("La cantidad mínima al mayor debe ser de al menos 2 unidades.");
+      return;
+    }
+
     const attrsObj: ProductAttributes = {};
     for (const row of attributes) {
       const k = row.key.trim();
@@ -126,6 +166,11 @@ export function ProductFormModal({
         store_id: storeId,
         name: name.trim(),
         price_usd: Math.round(parsedPrice * 100) / 100,
+        wholesale_price_usd:
+          parsedWholesalePrice !== null
+            ? Math.round(parsedWholesalePrice * 100) / 100
+            : null,
+        wholesale_min_qty: parsedWholesaleQty,
         category: category.trim() || "General",
         sku: sku.trim() || null,
         description: description.trim() || null,
@@ -226,6 +271,43 @@ export function ProductFormModal({
                 placeholder="Ej. Iluminación"
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
               />
+            </div>
+          </div>
+
+          {/* Precio al mayor opcional */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <p className="text-xs font-semibold text-slate-800">
+              Precio al mayor (opcional)
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600">
+                  Precio unitario mayor ($)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={wholesalePriceUsd}
+                  onChange={(e) => setWholesalePriceUsd(e.target.value)}
+                  placeholder="Ej. 8.50"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600">
+                  A partir de (unidades)
+                </label>
+                <input
+                  type="number"
+                  step="1"
+                  min="2"
+                  value={wholesaleMinQty}
+                  onChange={(e) => setWholesaleMinQty(e.target.value)}
+                  placeholder="Ej. 6"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-600 focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
