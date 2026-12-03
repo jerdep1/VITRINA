@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
 import { BrandLogo } from "@/components/BrandLogo";
+import { InteractiveCatalogDemo } from "@/components/InteractiveCatalogDemo";
 
 const HIGHLIGHTS = [
   {
@@ -220,6 +221,9 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Demo interactiva sin registro */}
+        <InteractiveCatalogDemo />
 
         {/* Beneficios */}
         <section className="border-t border-[#E2E8F0] bg-white py-14">

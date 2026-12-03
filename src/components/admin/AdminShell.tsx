@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Crown,
   ExternalLink,
   LogOut,
@@ -22,9 +23,10 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Tienda y Tasas", icon: Settings },
+  { href: "/admin", label: "Tienda", icon: Settings },
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/importar", label: "Importar IA", icon: Sparkles },
+  { href: "/admin/metricas", label: "Métricas", icon: BarChart3 },
 ];
 
 export function AdminShell({ store, children }: AdminShellProps) {
@@ -141,7 +143,7 @@ export function AdminShell({ store, children }: AdminShellProps) {
 
       {/* Navegación Móvil Inferior (elevada para no chocar con badges inferiores) */}
       <nav className="fixed inset-x-3 bottom-12 z-30 rounded-2xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur sm:hidden">
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -149,11 +151,11 @@ export function AdminShell({ store, children }: AdminShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-medium ${
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium ${
                   active ? "text-emerald-800" : "text-slate-500"
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4.5 w-4.5" />
                 <span>{item.label}</span>
               </Link>
             );

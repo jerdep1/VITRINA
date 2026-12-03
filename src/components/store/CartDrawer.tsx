@@ -298,6 +298,17 @@ export function CartDrawer({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              fetch("/api/metrics", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  storeId: store.id,
+                  type: "whatsapp_click",
+                }),
+                keepalive: true,
+              }).catch(() => {});
+            }}
             className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
             style={{ backgroundColor: store.primary_color }}
           >

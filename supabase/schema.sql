@@ -137,13 +137,36 @@ create table if not exists public.exchange_rates (
 
 create index if not exists exchange_rates_fetched_at_idx on public.exchange_rates(fetched_at desc);
 
+-- 4. Métricas diarias ligeras por tienda (1 fila por tienda por día)
+create table if not exists public.store_metrics_daily (
+  store_id uuid not null references public.stores(id) on delete cascade,
+  metric_date date not null default current_date,
+  views integer not null default 0,
+  whatsapp_clicks integer not null default 0,
+  primary key (store_id, metric_date)
+);
+
+-- 5. Búsquedas sin resultados agregadas por término
+create table if not exists public.store_missed_searches (
+  id uuid primary key default gen_random_uuid(),
+  store_id uuid not null references public.stores(id) on delete cascade,
+  term text not null,
+  search_count integer not null default 1,
+  last_searched_at timestamptz not null default now(),
+  unique (store_id, term)
+);
+
+create index if not exists store_missed_searches_store_idx
+  on public.store_missed_searches(store_id, search_count desc);
+
 -- ==========================================
 -- Permisos de esquema y tablas para PostgREST
 -- ==========================================
 grant usage on schema public to anon, authenticated;
 grant select on public.stores, public.products, public.exchange_rates to anon;
 grant select, insert, update, delete on public.stores, public.products to authenticated;
-grant select on public.exchange_rates to authenticated;
+grant select on public.exchange_rates, public.store_metrics_daily, public.store_missed_searches to authenticated;
+grant all on public.stores, public.products, public.exchange_rates, public.store_metrics_daily, public.store_missed_searches to service_role;
 
 -- ==========================================
 -- Row Level Security (RLS)
@@ -151,6 +174,8 @@ grant select on public.exchange_rates to authenticated;
 alter table public.stores enable row level security;
 alter table public.products enable row level security;
 alter table public.exchange_rates enable row level security;
+alter table public.store_metrics_daily enable row level security;
+alter table public.store_missed_searches enable row level security;
 
 -- Stores: lectura pública (necesaria para /tienda/[slug]), escritura solo del dueño
 drop policy if exists "Lectura pública de tiendas" on public.stores;
@@ -201,6 +226,26 @@ drop policy if exists "Lectura pública de tasas" on public.exchange_rates;
 create policy "Lectura pública de tasas"
   on public.exchange_rates for select
   using (true);
+
+drop policy if exists "Dueño lee métricas de su tienda" on public.store_metrics_daily;
+create policy "Dueño lee métricas de su tienda"
+  on public.store_metrics_daily for select
+  using (
+    exists (
+      select 1 from public.stores s
+      where s.id = store_metrics_daily.store_id and s.owner_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Dueño lee búsquedas sin resultado de su tienda" on public.store_missed_searches;
+create policy "Dueño lee búsquedas sin resultado de su tienda"
+  on public.store_missed_searches for select
+  using (
+    exists (
+      select 1 from public.stores s
+      where s.id = store_missed_searches.store_id and s.owner_id = auth.uid()
+    )
+  );
 
 -- ==========================================
 -- Storage: Bucket público para logos y fotos

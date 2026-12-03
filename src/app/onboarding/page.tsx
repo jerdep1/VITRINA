@@ -104,20 +104,57 @@ export default function OnboardingPage() {
         return;
       }
 
-      const { error: insertError } = await supabase.from("stores").insert({
-        owner_id: user.id,
-        name: name.trim(),
-        slug: cleanSlug,
-        category,
-        whatsapp_number: cleanPhone,
-        primary_color: BRAND_CONFIG.defaultPrimaryColor,
-      });
+      const { data: createdStore, error: insertError } = await supabase
+        .from("stores")
+        .insert({
+          owner_id: user.id,
+          name: name.trim(),
+          slug: cleanSlug,
+          category,
+          whatsapp_number: cleanPhone,
+          primary_color: BRAND_CONFIG.defaultPrimaryColor,
+        })
+        .select("id")
+        .single();
 
-      if (insertError) {
+      if (insertError || !createdStore) {
         setError(
-          `No se pudo crear la tienda: ${insertError.message} (${insertError.code ?? "error"})`
+          `No se pudo crear la tienda: ${insertError?.message ?? "error"} (${
+            insertError?.code ?? "error"
+          })`
         );
         return;
+      }
+
+      // Si el usuario armó productos en la demo interactiva de la portada, importarlos automáticamente
+      try {
+        const rawDraft = localStorage.getItem("vitrina_demo_draft");
+        if (rawDraft) {
+          const draftItems = JSON.parse(rawDraft) as Array<{
+            name: string;
+            price_usd: number;
+            sku: string | null;
+            detail: string | null;
+          }>;
+          if (Array.isArray(draftItems) && draftItems.length > 0) {
+            const toInsert = draftItems
+              .slice(0, BRAND_CONFIG.freeProductLimit)
+              .map((item) => ({
+                store_id: createdStore.id,
+                name: item.name,
+                price_usd: item.price_usd,
+                sku: item.sku,
+                description: item.detail,
+                category: "General",
+                is_available: true,
+                attributes: {},
+              }));
+            await supabase.from("products").insert(toInsert);
+          }
+          localStorage.removeItem("vitrina_demo_draft");
+        }
+      } catch {
+        // Ignorar si falla la carga opcional del borrador demo
       }
 
       router.push("/admin");

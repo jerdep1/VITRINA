@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   FileDown,
@@ -212,6 +212,53 @@ export function StoreCatalog({
       return matchesProductQuery(product, query);
     });
   }, [products, selectedCategory, query]);
+
+  // Métrica ligera: 1 visita por pestaña/sesión
+  useEffect(() => {
+    try {
+      const seenKey = `vitrina_viewed_${store.id}`;
+      if (sessionStorage.getItem(seenKey)) return;
+      sessionStorage.setItem(seenKey, "1");
+      fetch("/api/metrics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeId: store.id, type: "view" }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Ignorar si sessionStorage está restringido
+    }
+  }, [store.id]);
+
+  // Métrica ligera: búsquedas sin resultados con debounce de 1.5s
+  useEffect(() => {
+    const clean = query.trim();
+    if (clean.length < 3 || products.length === 0 || filteredProducts.length > 0) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      try {
+        const missKey = `vitrina_miss_${store.id}_${clean.toLowerCase()}`;
+        if (sessionStorage.getItem(missKey)) return;
+        sessionStorage.setItem(missKey, "1");
+        fetch("/api/metrics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            storeId: store.id,
+            type: "missed_search",
+            term: clean,
+          }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        // Ignorar errores de red o almacenamiento
+      }
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [query, products.length, filteredProducts.length, store.id]);
 
   async function handleDownloadPdf() {
     setGeneratingPdf(true);
