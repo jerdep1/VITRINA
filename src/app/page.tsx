@@ -261,6 +261,9 @@ export default function HomePage() {
             {/* Bloque de cierre en modo oscuro */}
             <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-[#0F172A] px-6 py-7 text-white sm:px-8">
               <div className="space-y-1.5">
+                <span className="inline-block rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-400/30">
+                  Cupos limitados · Primeras 50 personas
+                </span>
                 <p
                   className="text-lg font-bold sm:text-xl"
                   style={{ fontFamily: "var(--font-heading)" }}
@@ -268,8 +271,11 @@ export default function HomePage() {
                   ¿Listo para tener tu enlace propio?
                 </p>
                 <p className="flex items-center gap-2 text-xs text-slate-300">
-                  <Check className="h-3.5 w-3.5 text-[#10B981]" />
-                  Gratis hasta 20 productos · Productos ilimitados y sin marca en Plan Pro
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+                  <span>
+                    Gratis hasta 20 productos · <strong>Plan Pro: $10 pago único</strong>{" "}
+                    para los primeros 50 (después <strong>$5/mes</strong>)
+                  </span>
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">

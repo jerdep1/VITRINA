@@ -204,6 +204,9 @@ async function MetricsContent() {
                   Desbloquea la lista exacta de términos buscados con el{" "}
                   <strong>Plan Pro</strong> para saber qué mercancía te están pidiendo.
                 </p>
+                <p className="mt-1.5 text-[11px] font-semibold text-emerald-800">
+                  {BRAND_CONFIG.proOfferSubtext}
+                </p>
               </div>
               <a
                 href={getProWhatsAppUrl(store.name, store.slug)}

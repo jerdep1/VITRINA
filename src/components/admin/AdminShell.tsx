@@ -122,8 +122,8 @@ export function AdminShell({ store, children }: AdminShellProps) {
               <p className="text-xs font-bold sm:text-sm">
                 ¿Quieres productos ilimitados y quitar el pie de marca?
               </p>
-              <p className="text-[11px] text-slate-300">
-                Activa todas las funciones Pro de {BRAND_CONFIG.name} directamente por WhatsApp.
+              <p className="text-[11px] text-amber-300 font-medium">
+                {BRAND_CONFIG.proOfferSubtext}
               </p>
             </div>
             <a
