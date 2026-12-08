@@ -14,6 +14,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,6 +45,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!acceptedTerms) {
+      setError("Debes aceptar los Términos y Condiciones para crear tu cuenta.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -55,6 +61,7 @@ export default function RegisterPage() {
           data: {
             full_name: fullName.trim(),
             phone: cleanPhone,
+            accepted_terms_at: new Date().toISOString(),
           },
         },
       });
@@ -185,6 +192,35 @@ export default function RegisterPage() {
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
             />
           </div>
+
+          <label className="flex items-start gap-2.5 pt-1 cursor-pointer text-xs text-slate-600 leading-relaxed">
+            <input
+              type="checkbox"
+              required
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded accent-emerald-700"
+            />
+            <span>
+              Acepto los{" "}
+              <Link
+                href="/terminos"
+                target="_blank"
+                className="font-semibold text-emerald-700 hover:underline"
+              >
+                Términos y Condiciones
+              </Link>{" "}
+              y la{" "}
+              <Link
+                href="/privacidad"
+                target="_blank"
+                className="font-semibold text-emerald-700 hover:underline"
+              >
+                Política de Privacidad
+              </Link>
+              .
+            </span>
+          </label>
 
           <button
             type="submit"

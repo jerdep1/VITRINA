@@ -300,8 +300,25 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-6 text-center text-xs text-slate-500">
-        {BRAND_CONFIG.name} — Catálogos digitales rápidos para comercios en Venezuela.
+      <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-7 text-center text-xs text-slate-500">
+        <div className="mx-auto max-w-5xl px-4 space-y-2.5">
+          <p>
+            {BRAND_CONFIG.name} — Catálogos digitales rápidos para comercios en Venezuela.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-medium text-slate-500">
+            <Link href="/terminos" className="hover:text-slate-800 hover:underline">
+              Términos y Condiciones
+            </Link>
+            <span>·</span>
+            <Link href="/privacidad" className="hover:text-slate-800 hover:underline">
+              Política de Privacidad
+            </Link>
+            <span>·</span>
+            <Link href="/cookies" className="hover:text-slate-800 hover:underline">
+              Política de Cookies
+            </Link>
+          </div>
+        </div>
       </footer>
     </div>
   );

@@ -814,18 +814,24 @@ export function StoreCatalog({
         />
       )}
 
-      {/* Footer con atribución condicionada a hide_branding */}
-      {!store.hide_branding && (
-        <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-          Creado con{" "}
-          <Link
-            href="/"
-            className="font-semibold text-slate-700 hover:underline"
-          >
-            {BRAND_CONFIG.name}
-          </Link>
-        </footer>
-      )}
+      {/* Footer con deslinde comercial y atribución condicionada a hide_branding */}
+      <footer className="border-t border-slate-200 bg-white px-4 py-4 text-center text-[11px] text-slate-400 space-y-1">
+        <p>
+          Precios, disponibilidad y entregas gestionados directamente por{" "}
+          <span className="font-medium text-slate-500">{store.name}</span>.
+        </p>
+        {!store.hide_branding && (
+          <p className="text-xs text-slate-500">
+            Creado con{" "}
+            <Link
+              href="/"
+              className="font-semibold text-slate-700 hover:underline"
+            >
+              {BRAND_CONFIG.name}
+            </Link>
+          </p>
+        )}
+      </footer>
     </div>
   );
 }
