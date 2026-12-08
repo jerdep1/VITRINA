@@ -69,7 +69,7 @@ export default function PrivacyPage() {
               3. Proveedores e infraestructura
             </h2>
             <p>
-              No vendemos tus datos personales a terceros. Operamos sobre proveedores de infraestructura en la nube con cifrado en tránsito (HTTPS/TLS), incluyendo Supabase (base de datos PostgreSQL, autenticación y almacenamiento de imágenes), Netlify/CDN (entrega web) y Google Gemini API (únicamente cuando el comercio utiliza el importador asistido por IA).
+              No vendemos tus datos personales a terceros. Operamos sobre proveedores de infraestructura en la nube con cifrado en tránsito (HTTPS/TLS), incluyendo Supabase (base de datos PostgreSQL, autenticación y almacenamiento de imágenes), Vercel/CDN (entrega web) y Google Gemini API (únicamente cuando el comercio utiliza el importador asistido por IA).
             </p>
           </section>
 

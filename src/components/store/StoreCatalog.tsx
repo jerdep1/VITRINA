@@ -769,9 +769,9 @@ export function StoreCatalog({
         )}
       </main>
 
-      {/* Barra flotante del carrito (elevada para no solapar badges inferiores en móvil) */}
+      {/* Barra flotante del carrito */}
       {totalItems > 0 && (
-        <div className="fixed inset-x-3 bottom-14 sm:bottom-16 z-40 mx-auto max-w-lg rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.16)] backdrop-blur">
+        <div className="fixed inset-x-3 bottom-4 sm:bottom-5 z-40 mx-auto max-w-lg rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.16)] backdrop-blur">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-slate-500">

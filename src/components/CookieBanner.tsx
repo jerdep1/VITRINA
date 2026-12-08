@@ -44,7 +44,7 @@ export function CookieBanner() {
   }
 
   return (
-    <div className="fixed inset-x-3 bottom-14 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.12)] backdrop-blur sm:bottom-5">
+    <div className="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.12)] backdrop-blur sm:bottom-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex-1 min-w-[210px] text-xs leading-relaxed text-slate-600">
           Usamos únicamente cookies esenciales para tu sesión y funcionamiento del catálogo (sin rastreo publicitario). Consulta nuestra{" "}
