@@ -12,6 +12,9 @@ import {
 import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
 import { BrandLogo } from "@/components/BrandLogo";
 import { InteractiveCatalogDemo } from "@/components/InteractiveCatalogDemo";
+import { formatBs, getLiveLandingBcvRate } from "@/lib/bcv";
+
+export const revalidate = 300;
 
 const HIGHLIGHTS = [
   {
@@ -61,9 +64,30 @@ const SECTORS = [
   "Mayoristas",
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const liveBcvRate = await getLiveLandingBcvRate();
+  const formattedBcvRate = liveBcvRate.toLocaleString("es-VE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+      {/* Barra superior delgada con tasa BCV en vivo */}
+      <div className="bg-[#065F46] px-3 py-1.5 text-center text-[11px] font-medium text-emerald-50 sm:text-xs">
+        <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-300" />
+          <span>
+            Tasa BCV hoy:{" "}
+            <strong className="font-bold text-white tabular-nums">
+              Bs. {formattedBcvRate}
+            </strong>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Tu catálogo se actualiza solo</span>
+        </span>
+      </div>
+
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link href="/" className="inline-flex items-center">
@@ -181,7 +205,7 @@ export default function HomePage() {
                           $85.00
                         </p>
                         <p className="text-[11px] font-medium text-slate-500 tabular-nums">
-                          Bs. 4.420,00
+                          Bs. {formatBs(85, liveBcvRate)}
                         </p>
                       </div>
                     </div>
@@ -200,7 +224,7 @@ export default function HomePage() {
                           $2.50
                         </p>
                         <p className="text-[11px] font-medium text-slate-500 tabular-nums">
-                          Bs. 130,00
+                          Bs. {formatBs(2.5, liveBcvRate)}
                         </p>
                       </div>
                     </div>
@@ -223,7 +247,106 @@ export default function HomePage() {
         </section>
 
         {/* Demo interactiva sin registro */}
-        <InteractiveCatalogDemo />
+        <InteractiveCatalogDemo sampleRate={liveBcvRate} />
+
+        {/* Sección Antes y Después */}
+        <section className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-12 sm:py-14">
+          <div className="mx-auto max-w-5xl px-4">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+                Así vendes hoy vs. así vendes con Vitrina
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Pasa de responder precios uno por uno a recibir pedidos ordenados listos para despachar.
+              </p>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+              {/* Columna izquierda: Hoy por chat */}
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div>
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <span className="text-sm font-bold text-slate-800">
+                      Hoy por chat
+                    </span>
+                    <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 border border-red-200/70">
+                      Desgaste diario
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-2.5">
+                    {[
+                      { msg: "¿Precio?", time: "9:12 a.m.", count: 3 },
+                      { msg: "¿Y en bolívares cuánto sale?", time: "9:15 a.m.", count: 2 },
+                      { msg: "¿A qué tasa estás trabajando hoy?", time: "9:19 a.m.", count: 1 },
+                      { msg: "Mándame la lista otra vez", time: "9:24 a.m.", count: 4 },
+                    ].map((chat) => (
+                      <div
+                        key={chat.msg}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-slate-700">
+                            {chat.msg}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-slate-400">
+                            Cliente · {chat.time}
+                          </p>
+                        </div>
+                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-100 px-1.5 text-[10px] font-bold text-red-700">
+                          {chat.count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <p className="mt-4 rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+                  Recalculando precios a mano cada mañana y respondiendo lo mismo 40 veces al día.
+                </p>
+              </div>
+
+              {/* Columna derecha: Con Vitrina */}
+              <div className="flex flex-col justify-between rounded-2xl border-2 border-[#059669]/40 bg-white p-5 shadow-[0_12px_30px_rgba(5,150,105,0.08)]">
+                <div>
+                  <div className="flex items-center justify-between gap-2 border-b border-emerald-100 pb-3">
+                    <span className="text-sm font-bold text-[#065F46]">
+                      Con Vitrina
+                    </span>
+                    <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#065F46]">
+                      Pedido listo
+                    </span>
+                  </div>
+
+                  <div className="mt-4 rounded-xl border border-emerald-200/80 bg-[#ECFDF5]/60 p-3.5 text-xs text-slate-800 space-y-2">
+                    <p className="font-bold text-[#065F46]">
+                      Hola Ferretería Central, quiero hacer este pedido:
+                    </p>
+                    <div className="space-y-1 text-slate-700 tabular-nums">
+                      <p>1. 1x Taladro Percutor 20V — $85.00</p>
+                      <p>2. 2x Bombillo LED 12W — $5.00</p>
+                    </div>
+                    <div className="border-t border-emerald-200/80 pt-2 space-y-0.5 tabular-nums">
+                      <p className="font-bold text-slate-900">
+                        Total USD: $90.00
+                      </p>
+                      <p className="font-semibold text-[#065F46]">
+                        Total Bs: Bs. {formatBs(90, liveBcvRate)}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Tasa del día: Bs. {formattedBcvRate} · Delivery · Pago Móvil
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-4 rounded-xl bg-[#ECFDF5] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[#065F46]">
+                  Mandan un solo link y el cliente te escribe solo para confirmar y pagar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Beneficios */}
         <section className="border-t border-[#E2E8F0] bg-white py-14">

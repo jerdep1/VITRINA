@@ -6,6 +6,36 @@ export type CardStyle = "rounded" | "minimal" | "pill";
 export type RateSource = "bcv_usd" | "bcv_eur" | "usdt";
 export type ProductAttributes = Record<string, string | number | boolean>;
 
+export interface PagoMovilConfig {
+  enabled: boolean;
+  bank: string;
+  id_number: string;
+  phone: string;
+}
+
+export interface ZelleConfig {
+  enabled: boolean;
+  contact: string;
+  holder_name: string;
+}
+
+export interface BinancePayConfig {
+  enabled: boolean;
+  pay_id: string;
+}
+
+export interface CashUsdConfig {
+  enabled: boolean;
+  note: string;
+}
+
+export interface StorePaymentMethods {
+  pago_movil?: PagoMovilConfig;
+  zelle?: ZelleConfig;
+  binance?: BinancePayConfig;
+  cash_usd?: CashUsdConfig;
+}
+
 export interface Store {
   id: string;
   owner_id: string;
@@ -27,6 +57,7 @@ export interface Store {
   fx_discount_percent: number;
   bcv_override_rate: number | null;
   bcv_override_active: boolean;
+  payment_methods?: StorePaymentMethods | null;
   created_at: string;
   updated_at: string;
 }

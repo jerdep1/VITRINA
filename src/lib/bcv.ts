@@ -1,5 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { ExchangeRate, RateSource, Store } from "@/types/database";
+
+export const FALLBACK_BCV_RATE = 932.09;
 
 export interface LatestRatesMap {
   bcv_usd: ExchangeRate | null;
@@ -173,4 +176,46 @@ export async function syncBcvRateToDb(): Promise<LatestRatesMap> {
   }
 
   return buildLatestRatesMap(data as ExchangeRate[]);
+}
+
+/**
+ * Obtiene la tasa Dólar BCV más reciente para la landing page desde Supabase
+ * (o ve.dolarapi.com como respaldo) con fallback seguro.
+ */
+export async function getLiveLandingBcvRate(): Promise<number> {
+  try {
+    if (
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ) {
+      const supabase = createPublicClient();
+      const { data } = await supabase
+        .from("exchange_rates")
+        .select("rate")
+        .in("source", ["bcv_usd", "bcv_auto"])
+        .order("fetched_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const dbRate = Number(data?.rate);
+      if (Number.isFinite(dbRate) && dbRate > 0) {
+        return dbRate;
+      }
+    }
+  } catch {
+    // Continuar con respaldo HTTP si falla lectura en DB
+  }
+
+  try {
+    const fetched = await fetchSingleDolarApiRate(
+      "https://ve.dolarapi.com/v1/dolares/oficial"
+    );
+    if (Number.isFinite(fetched.rate) && fetched.rate > 0) {
+      return fetched.rate;
+    }
+  } catch {
+    // Usar fallback estático si la red externa no responde
+  }
+
+  return FALLBACK_BCV_RATE;
 }

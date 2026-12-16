@@ -85,6 +85,44 @@ export function StoreSettingsForm({
     initialStore.bcv_override_rate ? String(initialStore.bcv_override_rate) : ""
   );
 
+  const initialPm = initialStore.payment_methods ?? {};
+  const [pmPagoMovilEnabled, setPmPagoMovilEnabled] = useState(
+    Boolean(initialPm.pago_movil?.enabled)
+  );
+  const [pmPagoMovilBank, setPmPagoMovilBank] = useState(
+    initialPm.pago_movil?.bank ?? ""
+  );
+  const [pmPagoMovilId, setPmPagoMovilId] = useState(
+    initialPm.pago_movil?.id_number ?? ""
+  );
+  const [pmPagoMovilPhone, setPmPagoMovilPhone] = useState(
+    initialPm.pago_movil?.phone ?? ""
+  );
+
+  const [pmZelleEnabled, setPmZelleEnabled] = useState(
+    Boolean(initialPm.zelle?.enabled)
+  );
+  const [pmZelleContact, setPmZelleContact] = useState(
+    initialPm.zelle?.contact ?? ""
+  );
+  const [pmZelleHolder, setPmZelleHolder] = useState(
+    initialPm.zelle?.holder_name ?? ""
+  );
+
+  const [pmBinanceEnabled, setPmBinanceEnabled] = useState(
+    Boolean(initialPm.binance?.enabled)
+  );
+  const [pmBinancePayId, setPmBinancePayId] = useState(
+    initialPm.binance?.pay_id ?? ""
+  );
+
+  const [pmCashEnabled, setPmCashEnabled] = useState(
+    Boolean(initialPm.cash_usd?.enabled)
+  );
+  const [pmCashNote, setPmCashNote] = useState(
+    initialPm.cash_usd?.note ?? ""
+  );
+
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [syncingRate, setSyncingRate] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -257,6 +295,27 @@ export function StoreSettingsForm({
           fx_discount_percent: parsedFxDiscount,
           bcv_override_active: overrideActive,
           bcv_override_rate: parsedOverride,
+          payment_methods: {
+            pago_movil: {
+              enabled: pmPagoMovilEnabled,
+              bank: pmPagoMovilBank.trim(),
+              id_number: pmPagoMovilId.trim(),
+              phone: pmPagoMovilPhone.trim(),
+            },
+            zelle: {
+              enabled: pmZelleEnabled,
+              contact: pmZelleContact.trim(),
+              holder_name: pmZelleHolder.trim(),
+            },
+            binance: {
+              enabled: pmBinanceEnabled,
+              pay_id: pmBinancePayId.trim(),
+            },
+            cash_usd: {
+              enabled: pmCashEnabled,
+              note: pmCashNote.trim(),
+            },
+          },
         })
         .eq("id", initialStore.id);
 
@@ -770,6 +829,164 @@ export function StoreSettingsForm({
             className="h-5 w-5 rounded accent-emerald-700 disabled:opacity-50"
           />
         </label>
+      </section>
+
+      {/* Sección 5: Métodos de pago opcionales */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">
+            Métodos de pago (opcional)
+          </h2>
+          <p className="text-xs text-slate-500">
+            Si activas al menos uno, tus clientes verán tus datos listos para copiar dentro del carrito antes de abrir WhatsApp.
+          </p>
+        </div>
+
+        {/* Pago Móvil */}
+        <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span className="block text-sm font-semibold text-slate-900">
+                Pago Móvil
+              </span>
+              <span className="block text-xs text-slate-500">
+                Muestra banco, cédula/RIF, teléfono y monto exacto en Bolívares.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={pmPagoMovilEnabled}
+              onChange={(e) => setPmPagoMovilEnabled(e.target.checked)}
+              className="h-5 w-5 rounded accent-emerald-700"
+            />
+          </label>
+          {pmPagoMovilEnabled && (
+            <div className="grid gap-3 pt-1 sm:grid-cols-3">
+              <input
+                type="text"
+                value={pmPagoMovilBank}
+                onChange={(e) => setPmPagoMovilBank(e.target.value)}
+                placeholder="Banco (ej. Banesco)"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+              <input
+                type="text"
+                value={pmPagoMovilId}
+                onChange={(e) => setPmPagoMovilId(e.target.value)}
+                placeholder="Cédula o RIF (ej. V-12345678)"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+              <input
+                type="text"
+                value={pmPagoMovilPhone}
+                onChange={(e) => setPmPagoMovilPhone(e.target.value)}
+                placeholder="Teléfono (ej. 0414-1234567)"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Zelle */}
+        <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span className="block text-sm font-semibold text-slate-900">
+                Zelle
+              </span>
+              <span className="block text-xs text-slate-500">
+                Correo o teléfono y titular para pagos en USD.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={pmZelleEnabled}
+              onChange={(e) => setPmZelleEnabled(e.target.checked)}
+              className="h-5 w-5 rounded accent-emerald-700"
+            />
+          </label>
+          {pmZelleEnabled && (
+            <div className="grid gap-3 pt-1 sm:grid-cols-2">
+              <input
+                type="text"
+                value={pmZelleContact}
+                onChange={(e) => setPmZelleContact(e.target.value)}
+                placeholder="Correo o teléfono Zelle"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+              <input
+                type="text"
+                value={pmZelleHolder}
+                onChange={(e) => setPmZelleHolder(e.target.value)}
+                placeholder="Nombre del titular"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Binance Pay */}
+        <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span className="block text-sm font-semibold text-slate-900">
+                Binance Pay
+              </span>
+              <span className="block text-xs text-slate-500">
+                Pay ID o correo registrado en Binance.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={pmBinanceEnabled}
+              onChange={(e) => setPmBinanceEnabled(e.target.checked)}
+              className="h-5 w-5 rounded accent-emerald-700"
+            />
+          </label>
+          {pmBinanceEnabled && (
+            <div className="pt-1">
+              <input
+                type="text"
+                value={pmBinancePayId}
+                onChange={(e) => setPmBinancePayId(e.target.value)}
+                placeholder="Pay ID o correo de Binance"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Efectivo / Divisas */}
+        <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span className="block text-sm font-semibold text-slate-900">
+                Efectivo / Divisas
+              </span>
+              <span className="block text-xs text-slate-500">
+                Muestra una nota breve opcional al cliente (ej. estado de billetes).
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={pmCashEnabled}
+              onChange={(e) => setPmCashEnabled(e.target.checked)}
+              className="h-5 w-5 rounded accent-emerald-700"
+            />
+          </label>
+          {pmCashEnabled && (
+            <div className="pt-1">
+              <input
+                type="text"
+                maxLength={120}
+                value={pmCashNote}
+                onChange={(e) => setPmCashNote(e.target.value)}
+                placeholder="Ej. Solo billetes en buen estado"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          )}
+        </div>
       </section>
 
       <div className="flex justify-end">

@@ -36,6 +36,7 @@ create table if not exists public.stores (
   fx_discount_percent numeric(5, 2) not null default 0 check (fx_discount_percent >= 0 and fx_discount_percent <= 90),
   bcv_override_rate numeric(12, 4),
   bcv_override_active boolean not null default false,
+  payment_methods jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint stores_slug_format check (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -272,6 +273,10 @@ create policy "Usuarios autenticados suben imágenes a su tienda"
     )
   );
 
+-- Migración incremental segura para tiendas existentes
+alter table public.stores
+  add column if not exists payment_methods jsonb not null default '{}'::jsonb;
+
 drop policy if exists "Dueños actualizan imágenes de su tienda" on storage.objects;
 create policy "Dueños actualizan imágenes de su tienda"
   on storage.objects for update
@@ -285,6 +290,10 @@ create policy "Dueños actualizan imágenes de su tienda"
     )
   );
 
+-- Migración incremental segura para tiendas existentes
+alter table public.stores
+  add column if not exists payment_methods jsonb not null default '{}'::jsonb;
+
 drop policy if exists "Dueños actualizan o eliminan imágenes de su tienda" on storage.objects;
 create policy "Dueños actualizan o eliminan imágenes de su tienda"
   on storage.objects for delete
@@ -297,3 +306,7 @@ create policy "Dueños actualizan o eliminan imágenes de su tienda"
         and s.owner_id = auth.uid()
     )
   );
+
+-- Migración incremental segura para tiendas existentes
+alter table public.stores
+  add column if not exists payment_methods jsonb not null default '{}'::jsonb;

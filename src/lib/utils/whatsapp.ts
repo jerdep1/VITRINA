@@ -1,5 +1,5 @@
 import { formatBs, formatUsd } from "@/lib/bcv";
-import type { Product, Store } from "@/types/database";
+import type { Product, Store, StorePaymentMethods } from "@/types/database";
 
 export interface CartItem {
   product: Product;
@@ -22,9 +22,30 @@ export const PAYMENT_METHODS: Array<{
   { id: "pago_movil", label: "Pago Móvil (Bs)", isFx: false },
   { id: "efectivo_usd", label: "Efectivo USD", isFx: true },
   { id: "zelle", label: "Zelle", isFx: true },
-  { id: "usdt", label: "USDT / Binance", isFx: true },
+  { id: "usdt", label: "Binance Pay", isFx: true },
   { id: "punto", label: "Punto / Otro", isFx: false },
 ];
+
+export function getConfiguredPaymentMethods(
+  paymentMethods?: StorePaymentMethods | null
+): Array<{ id: PaymentMethod; label: string; isFx: boolean }> {
+  if (!paymentMethods) return [];
+
+  const active: Array<{ id: PaymentMethod; label: string; isFx: boolean }> = [];
+  if (paymentMethods.pago_movil?.enabled) {
+    active.push({ id: "pago_movil", label: "Pago Móvil", isFx: false });
+  }
+  if (paymentMethods.zelle?.enabled) {
+    active.push({ id: "zelle", label: "Zelle", isFx: true });
+  }
+  if (paymentMethods.binance?.enabled) {
+    active.push({ id: "usdt", label: "Binance Pay", isFx: true });
+  }
+  if (paymentMethods.cash_usd?.enabled) {
+    active.push({ id: "efectivo_usd", label: "Efectivo / Divisas", isFx: true });
+  }
+  return active;
+}
 
 export function getEffectiveUnitPrice(
   product: Product,
@@ -161,10 +182,31 @@ export function buildWhatsAppOrderUrl({
   if (deliveryMethod === "delivery" && deliveryAddress?.trim()) {
     lines.push(`*Dirección / Zona:* ${deliveryAddress.trim()}`);
   }
-  lines.push(`*Método de pago:* ${totals.paymentLabel}`);
+  const configuredMethods = getConfiguredPaymentMethods(store.payment_methods);
+  const configuredLabel = configuredMethods.find((m) => m.id === paymentMethod)?.label;
+
+  if (configuredMethods.length > 0 && configuredLabel) {
+    const amountSuffix =
+      paymentMethod === "pago_movil" && effectiveRate
+        ? ` (Bs. ${formatBs(totals.finalUsd, effectiveRate)})`
+        : ` ($${formatUsd(totals.finalUsd)})`;
+    lines.push(`*Método de pago elegido:* ${configuredLabel}${amountSuffix}`);
+  } else {
+    lines.push(`*Método de pago:* ${totals.paymentLabel}`);
+  }
 
   if (customerNote?.trim()) {
     lines.push(`*Nota:* ${customerNote.trim()}`);
+  }
+
+  if (
+    configuredMethods.length > 0 &&
+    (paymentMethod === "pago_movil" ||
+      paymentMethod === "zelle" ||
+      paymentMethod === "usdt")
+  ) {
+    lines.push("");
+    lines.push("Adjunto mi comprobante por aquí 👇");
   }
 
   const text = encodeURIComponent(lines.join("\n"));
