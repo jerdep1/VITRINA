@@ -14,11 +14,13 @@ import {
   Store as StoreIcon,
 } from "lucide-react";
 import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
+import type { ProOfferStats } from "@/lib/pro-spots";
 import { createClient } from "@/lib/supabase/client";
 import type { Store } from "@/types/database";
 
 interface AdminShellProps {
   store: Store;
+  proStats?: ProOfferStats;
   children: React.ReactNode;
 }
 
@@ -29,10 +31,11 @@ const NAV_ITEMS = [
   { href: "/admin/metricas", label: "Métricas", icon: BarChart3 },
 ];
 
-export function AdminShell({ store, children }: AdminShellProps) {
+export function AdminShell({ store, proStats, children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isPro = store.plan === "pro";
+  const isFoundingOpen = proStats ? proStats.isFoundingOpen : true;
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -122,18 +125,26 @@ export function AdminShell({ store, children }: AdminShellProps) {
               <p className="text-xs font-bold sm:text-sm">
                 ¿Quieres productos ilimitados y quitar el pie de marca?
               </p>
-              <p className="text-[11px] text-amber-300 font-medium">
-                {BRAND_CONFIG.proOfferSubtext}
+              <p className="text-[11px] text-amber-300 font-medium tabular-nums">
+                {proStats
+                  ? isFoundingOpen
+                    ? `Quedan ${proStats.remaining} de ${proStats.limit} cupos a $10 pago único de por vida · Después $5/mes.`
+                    : `Cupos de lanzamiento agotados (${proStats.limit}/${proStats.limit}) · Plan Pro a $5/mes.`
+                  : BRAND_CONFIG.proOfferSubtext}
               </p>
             </div>
             <a
-              href={getProWhatsAppUrl(store.name, store.slug)}
+              href={getProWhatsAppUrl(store.name, store.slug, isFoundingOpen)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-4 py-2.5 text-xs font-bold text-slate-950 transition-colors hover:bg-[#059669] hover:text-white sm:w-auto"
             >
               <MessageCircle className="h-4 w-4" />
-              <span>{BRAND_CONFIG.proCtaLabel}</span>
+              <span>
+                {isFoundingOpen
+                  ? BRAND_CONFIG.proCtaLabel
+                  : "Hazte Pro por $5/mes"}
+              </span>
             </a>
           </div>
         )}

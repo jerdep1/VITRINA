@@ -4,10 +4,10 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { StoreSettingsForm } from "@/components/admin/StoreSettingsForm";
 
 async function AdminSettingsContent() {
-  const { store, latestRates } = await getAdminStoreContext();
+  const { store, latestRates, proStats } = await getAdminStoreContext();
 
   return (
-    <AdminShell store={store}>
+    <AdminShell store={store} proStats={proStats}>
       <StoreSettingsForm
         initialStore={store}
         initialRates={latestRates}

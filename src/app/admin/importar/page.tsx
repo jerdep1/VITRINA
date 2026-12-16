@@ -5,7 +5,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { AiImporter } from "@/components/admin/AiImporter";
 
 async function ImportContent() {
-  const { store } = await getAdminStoreContext();
+  const { store, proStats } = await getAdminStoreContext();
   const supabase = await createClient();
   const { count } = await supabase
     .from("products")
@@ -13,7 +13,7 @@ async function ImportContent() {
     .eq("store_id", store.id);
 
   return (
-    <AdminShell store={store}>
+    <AdminShell store={store} proStats={proStats}>
       <AiImporter
         storeId={store.id}
         storeCategory={store.category}

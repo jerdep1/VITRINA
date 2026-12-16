@@ -7,7 +7,7 @@ import { ProductsManager } from "@/components/admin/ProductsManager";
 import type { Product } from "@/types/database";
 
 async function ProductsContent() {
-  const { store, latestRates } = await getAdminStoreContext();
+  const { store, latestRates, proStats } = await getAdminStoreContext();
   const supabase = await createClient();
 
   const { data: products } = await supabase
@@ -19,7 +19,7 @@ async function ProductsContent() {
   const resolvedRate = resolveStoreBcvRate(store, latestRates);
 
   return (
-    <AdminShell store={store}>
+    <AdminShell store={store} proStats={proStats}>
       <ProductsManager
         storeId={store.id}
         storePlan={store.plan ?? "free"}

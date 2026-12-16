@@ -13,6 +13,7 @@ import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
 import { BrandLogo } from "@/components/BrandLogo";
 import { InteractiveCatalogDemo } from "@/components/InteractiveCatalogDemo";
 import { formatBs, getLiveLandingBcvRate } from "@/lib/bcv";
+import { getProOfferStats } from "@/lib/pro-spots";
 
 export const revalidate = 300;
 
@@ -65,7 +66,14 @@ const SECTORS = [
 ];
 
 export default async function HomePage() {
-  const liveBcvRate = await getLiveLandingBcvRate();
+  const [liveBcvRate, proStats] = await Promise.all([
+    getLiveLandingBcvRate(),
+    getProOfferStats(),
+  ]);
+  const proProgressPercent = Math.min(
+    100,
+    Math.round((proStats.used / proStats.limit) * 100)
+  );
   const formattedBcvRate = liveBcvRate.toLocaleString("es-VE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -383,9 +391,11 @@ export default async function HomePage() {
 
             {/* Bloque de cierre en modo oscuro */}
             <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-[#0F172A] px-6 py-7 text-white sm:px-8">
-              <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-400/30">
-                  Cupos limitados · Primeras 50 personas
+              <div className="space-y-2 max-w-lg">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-400/30 tabular-nums">
+                  {proStats.isFoundingOpen
+                    ? `Cupos limitados · Quedan ${proStats.remaining} de ${proStats.limit} a $10 pago único`
+                    : `Cupos de lanzamiento agotados (${proStats.limit}/${proStats.limit}) · Plan Pro $5/mes`}
                 </span>
                 <p
                   className="text-lg font-bold sm:text-xl"
@@ -396,10 +406,35 @@ export default async function HomePage() {
                 <p className="flex items-center gap-2 text-xs text-slate-300">
                   <Check className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
                   <span>
-                    Gratis hasta 20 productos · <strong>Plan Pro: $10 pago único</strong>{" "}
-                    para los primeros 50 (después <strong>$5/mes</strong>)
+                    {proStats.isFoundingOpen ? (
+                      <>
+                        Gratis hasta 20 productos · <strong>Plan Pro: $10 pago único</strong>{" "}
+                        para los primeros 50 (después <strong>$5/mes</strong>)
+                      </>
+                    ) : (
+                      <>
+                        Gratis hasta 20 productos · <strong>Plan Pro: $5/mes</strong>{" "}
+                        con productos ilimitados y sin marca
+                      </>
+                    )}
                   </span>
                 </p>
+                {proStats.isFoundingOpen && (
+                  <div className="pt-1 space-y-1">
+                    <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-amber-400 transition-all"
+                        style={{ width: `${Math.max(4, proProgressPercent)}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-400 tabular-nums">
+                      {proStats.used} de {proStats.limit} cupos ocupados ·{" "}
+                      <span className="text-amber-300 font-semibold">
+                        quedan {proStats.remaining}
+                      </span>
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Link
@@ -409,13 +444,17 @@ export default async function HomePage() {
                   Comenzar gratis
                 </Link>
                 <a
-                  href={getProWhatsAppUrl()}
+                  href={getProWhatsAppUrl(undefined, undefined, proStats.isFoundingOpen)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/20"
                 >
                   <MessageCircle className="h-4 w-4 text-[#10B981]" />
-                  <span>{BRAND_CONFIG.proCtaLabel}</span>
+                  <span>
+                    {proStats.isFoundingOpen
+                      ? BRAND_CONFIG.proCtaLabel
+                      : "Hazte Pro por $5/mes"}
+                  </span>
                 </a>
               </div>
             </div>
