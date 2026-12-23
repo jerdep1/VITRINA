@@ -20,6 +20,7 @@ import {
   type CartItem,
 } from "@/lib/utils/whatsapp";
 import { CartDrawer } from "@/components/store/CartDrawer";
+import { ProductDetailModal } from "@/components/store/ProductDetailModal";
 import type {
   CardStyle,
   CurrencyDisplay,
@@ -152,6 +153,7 @@ export function StoreCatalog({
   }, [cartRaw]);
   const [cartOpen, setCartOpen] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const headerStyle: HeaderStyle = store.header_style ?? "clean";
   const cardStyle: CardStyle = store.card_style ?? "rounded";
@@ -544,7 +546,11 @@ export function StoreCatalog({
                     cardTheme.card
                   } ${!product.is_available ? "opacity-60" : ""}`}
                 >
-                  <div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                    className="w-full text-left cursor-pointer focus:outline-none group"
+                  >
                     <div
                       className={`relative aspect-square w-full overflow-hidden bg-slate-100 ${cardTheme.imageWrap}`}
                     >
@@ -553,7 +559,7 @@ export function StoreCatalog({
                           src={product.image_url}
                           alt={product.name}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-slate-300">
@@ -572,7 +578,7 @@ export function StoreCatalog({
                       <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                         {product.category}
                       </p>
-                      <h2 className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900">
+                      <h2 className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900 group-hover:underline">
                         {product.name}
                       </h2>
 
@@ -589,7 +595,7 @@ export function StoreCatalog({
                         </div>
                       )}
                     </div>
-                  </div>
+                  </button>
 
                   <div className="px-3.5 pb-3.5 space-y-2.5">
                     <div>
@@ -662,7 +668,11 @@ export function StoreCatalog({
                     cardTheme.card
                   } ${!product.is_available ? "opacity-60" : ""}`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                    className="flex flex-1 items-center gap-3 min-w-0 text-left cursor-pointer focus:outline-none group"
+                  >
                     {product.image_url && (
                       <img
                         src={product.image_url}
@@ -675,7 +685,7 @@ export function StoreCatalog({
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h2 className="text-sm font-bold text-slate-900">
+                        <h2 className="text-sm font-bold text-slate-900 group-hover:underline">
                           {product.name}
                         </h2>
                         {product.sku && (
@@ -714,7 +724,7 @@ export function StoreCatalog({
                         </p>
                       )}
                     </div>
-                  </div>
+                  </button>
 
                   <div className="flex shrink-0 items-center gap-3">
                     <PriceBlock
@@ -798,6 +808,19 @@ export function StoreCatalog({
             </button>
           </div>
         </div>
+      )}
+
+      {selectedProduct && (
+        <ProductDetailModal
+          product={selectedProduct}
+          primaryColor={store.primary_color}
+          effectiveRate={effectiveRate}
+          currencyDisplay={currencyDisplay}
+          qty={cartMap[selectedProduct.id] ?? 0}
+          onUpdateQty={updateCartQty}
+          onOpenCart={() => setCartOpen(true)}
+          onClose={() => setSelectedProduct(null)}
+        />
       )}
 
       {cartOpen && (
