@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { BRAND_CONFIG } from "@/config/brand";
 import { createPublicClient } from "@/lib/supabase/public";
 import { buildLatestRatesMap, resolveStoreBcvRate } from "@/lib/bcv";
 import { StoreCatalog } from "@/components/store/StoreCatalog";
@@ -28,7 +29,7 @@ export async function generateMetadata({
     const supabase = createPublicClient();
     const { data: store } = await supabase
       .from("stores")
-      .select("name, category")
+      .select("name, category, logo_url, banner_text")
       .eq("slug", slug)
       .maybeSingle();
 
@@ -36,9 +37,43 @@ export async function generateMetadata({
       return { title: "Tienda no encontrada" };
     }
 
+    const title = `${store.name} — Catálogo Digital`;
+    const description = store.banner_text
+      ? `${store.banner_text} · ${store.name} (${store.category})`
+      : `Consulta el catálogo actualizado de ${store.name} (${store.category}) con precios al día y pedidos por WhatsApp.`;
+    const storeUrl = `${BRAND_CONFIG.siteUrl}/tienda/${slug}`;
+    const ogImages = store.logo_url
+      ? [{ url: store.logo_url, alt: store.name }]
+      : [
+          {
+            url: "/logo-vitrina.jpg",
+            width: 1024,
+            height: 1024,
+            alt: store.name,
+          },
+        ];
+
     return {
-      title: `${store.name} — Catálogo Digital`,
-      description: `Consulta el catálogo actualizado de ${store.name} (${store.category}).`,
+      title,
+      description,
+      alternates: {
+        canonical: `/tienda/${slug}`,
+      },
+      openGraph: {
+        type: "website",
+        locale: "es_VE",
+        url: storeUrl,
+        siteName: store.name,
+        title,
+        description,
+        images: ogImages,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: ogImages.map((img) => img.url),
+      },
     };
   } catch {
     return { title: `Catálogo — ${slug}` };

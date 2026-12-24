@@ -15,9 +15,38 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ["700", "800"],
 });
 
+const ogTitle = `${BRAND_CONFIG.name} — ${BRAND_CONFIG.tagline}`;
+const ogDescription = `${BRAND_CONFIG.tagline}. ${BRAND_CONFIG.subtitle}`;
+
 export const metadata: Metadata = {
-  title: `${BRAND_CONFIG.name} — ${BRAND_CONFIG.tagline}`,
-  description: `${BRAND_CONFIG.tagline}. ${BRAND_CONFIG.subtitle}`,
+  metadataBase: new URL(BRAND_CONFIG.siteUrl),
+  title: ogTitle,
+  description: ogDescription,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_VE",
+    url: BRAND_CONFIG.siteUrl,
+    siteName: BRAND_CONFIG.name,
+    title: ogTitle,
+    description: ogDescription,
+    images: [
+      {
+        url: "/logo-vitrina.jpg",
+        width: 1024,
+        height: 1024,
+        alt: `${BRAND_CONFIG.name} — Catálogos digitales para Venezuela`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: ogTitle,
+    description: ogDescription,
+    images: ["/logo-vitrina.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
