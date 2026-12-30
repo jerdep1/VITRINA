@@ -26,7 +26,7 @@ interface MissedSearchRow {
 }
 
 async function MetricsContent() {
-  const { store, proStats } = await getAdminStoreContext();
+  const { store, proStats, productCount } = await getAdminStoreContext();
   const supabase = await createClient();
 
   const sinceDate = new Date();
@@ -74,7 +74,7 @@ async function MetricsContent() {
   const isPro = store.plan === "pro";
 
   return (
-    <AdminShell store={store} proStats={proStats}>
+    <AdminShell store={store} proStats={proStats} productCount={productCount}>
       <div className="space-y-6">
         <div>
           <h1 className="text-lg font-bold text-slate-900">

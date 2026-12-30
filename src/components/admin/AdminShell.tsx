@@ -16,11 +16,13 @@ import {
 import { BRAND_CONFIG, getProWhatsAppUrl } from "@/config/brand";
 import type { ProOfferStats } from "@/lib/pro-spots";
 import { createClient } from "@/lib/supabase/client";
+import { VitriWelcomeGuide } from "@/components/admin/VitriWelcomeGuide";
 import type { Store } from "@/types/database";
 
 interface AdminShellProps {
   store: Store;
   proStats?: ProOfferStats;
+  productCount?: number;
   children: React.ReactNode;
 }
 
@@ -31,7 +33,12 @@ const NAV_ITEMS = [
   { href: "/admin/metricas", label: "Métricas", icon: BarChart3 },
 ];
 
-export function AdminShell({ store, proStats, children }: AdminShellProps) {
+export function AdminShell({
+  store,
+  proStats,
+  productCount = 0,
+  children,
+}: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isPro = store.plan === "pro";
@@ -118,6 +125,9 @@ export function AdminShell({ store, proStats, children }: AdminShellProps) {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-6 space-y-5">
+        {/* Guía paso a paso con Vitri */}
+        <VitriWelcomeGuide store={store} productCount={productCount} />
+
         {/* Banner CTA Plan Pro para tiendas en Plan Free */}
         {!isPro && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F172A] px-4 py-3.5 text-white shadow-xs">

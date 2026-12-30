@@ -8,6 +8,7 @@ export async function getAdminStoreContext(): Promise<{
   store: Store;
   latestRates: LatestRatesMap;
   proStats: ProOfferStats;
+  productCount: number;
 }> {
   const supabase = await createClient();
   const {
@@ -28,18 +29,24 @@ export async function getAdminStoreContext(): Promise<{
     redirect("/onboarding");
   }
 
-  const [{ data: rateRows }, proStats] = await Promise.all([
-    supabase
-      .from("exchange_rates")
-      .select("*")
-      .order("fetched_at", { ascending: false })
-      .limit(20),
-    getProOfferStats(),
-  ]);
+  const [{ data: rateRows }, proStats, { count: productCount }] =
+    await Promise.all([
+      supabase
+        .from("exchange_rates")
+        .select("*")
+        .order("fetched_at", { ascending: false })
+        .limit(20),
+      getProOfferStats(),
+      supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("store_id", store.id),
+    ]);
 
   return {
     store: store as Store,
     latestRates: buildLatestRatesMap((rateRows as ExchangeRate[]) ?? []),
     proStats,
+    productCount: productCount ?? 0,
   };
 }
