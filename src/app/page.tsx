@@ -390,8 +390,14 @@ export default async function HomePage() {
             </div>
 
             {/* Bloque de cierre en modo oscuro */}
-            <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-[#0F172A] px-6 py-7 text-white sm:px-8">
-              <div className="space-y-2 max-w-lg">
+            <div className="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-[24px] bg-[#0F172A] px-6 py-7 text-white sm:px-8">
+              <div className="flex items-start gap-4 max-w-xl">
+                <img
+                  src="/mascot-vitri.jpg"
+                  alt="Vitri, mascota de Vitrina"
+                  className="hidden sm:block h-16 w-16 shrink-0 rounded-2xl border border-emerald-400/30 object-cover shadow-md"
+                />
+                <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-400/30 tabular-nums">
                   {proStats.isFoundingOpen
                     ? `Cupos limitados · Quedan ${proStats.remaining} de ${proStats.limit} a $10 pago único`
@@ -435,6 +441,7 @@ export default async function HomePage() {
                     </p>
                   </div>
                 )}
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Link

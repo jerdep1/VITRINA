@@ -177,13 +177,22 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4 py-8">
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-        <div className="mb-4 flex items-center gap-2 text-emerald-800 font-bold text-lg">
-          <Store className="h-5 w-5" />
-          <span>Configura tu tienda</span>
+        <div className="flex items-center gap-3.5">
+          <img
+            src="/mascot-vitri.jpg"
+            alt="Vitri, asistente de Vitrina"
+            className="h-14 w-14 shrink-0 rounded-2xl border border-emerald-100 object-cover shadow-xs"
+          />
+          <div>
+            <div className="flex items-center gap-2 text-emerald-800 font-bold text-lg">
+              <Store className="h-5 w-5" />
+              <span>Configura tu tienda</span>
+            </div>
+            <p className="mt-0.5 text-sm text-slate-600">
+              Completa estos datos básicos para activar tu catálogo en {BRAND_CONFIG.name}.
+            </p>
+          </div>
         </div>
-        <p className="text-sm text-slate-600">
-          Completa estos datos básicos para activar tu catálogo en {BRAND_CONFIG.name}.
-        </p>
 
         {error && (
           <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
